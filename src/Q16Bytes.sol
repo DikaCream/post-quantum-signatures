@@ -66,11 +66,12 @@ contract Q16Bytes {
         mstore(0x60, count)
         let d := keccak256(0x00, 0x80)
         let digitSum := 0
-        let x := shr(128, d)
+        if iszero(lt(d, 0xfffffffffffffffffffffffffffffffea019dbf6acc4c736e78266c100000000)) { mstore(0x00, 0) return(0x00, 0x20) }
+        let x := mod(d, 0x268612632a32d73f994f8d19c80000000)
         for { let ii := 0 } lt(ii, 31) { ii := add(ii, 1) } { digitSum := add(digitSum, mod(x, 18)) x := div(x, 18) }
         if iszero(eq(digitSum, 375)) { mstore(0x00, 0) return(0x00, 0x20) }
         let wotsPtr := add(sigBase, 2336)
-        x := shr(128, d)
+        x := mod(d, 0x268612632a32d73f994f8d19c80000000)
         for { let i := 0 } lt(i, 31) { i := add(i, 1) } {
           let digit := mod(x, 18)
           x := div(x, 18)

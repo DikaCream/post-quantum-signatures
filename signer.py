@@ -2,8 +2,8 @@
 
 The top hypertree layer is a real XMSS-style tree: every one of its 2^u WOTS+C keys is
 generated from random chain starts, so pkRoot is fixed before the message is hashed.
-FORS secrets/paths and the lower layers' chain values and auth paths are random field
-elements: the verifier cannot distinguish them from honestly derived ones, and its gas
+FORS secrets/paths and the lower layers' chain values and auth paths are pseudo-random field
+elements (deterministic: keccak('pq-gas-v2/<name>' || counter), so runs are reproducible): the verifier cannot distinguish them from honestly derived ones, and its gas
 depends only on lengths, digits and indices, never on field values. R is ground until
 the Z forced-zero bits vanish; each layer's 32-bit counter is ground until the digit
 sum equals S. Output: JSON with pkSeed, pkRoot, message, sig (hex).
@@ -18,17 +18,25 @@ def kk(b):
     h = keccak.new(digest_bits=256); h.update(b); return int.from_bytes(h.digest(), 'big')
 def w32(x): return x.to_bytes(32, 'big')
 def th(seed, adrs, *ws): return kk(w32(seed) + w32(adrs) + b''.join(w32(x) for x in ws)) & M128
-def rnd(): return int.from_bytes(os.urandom(16), 'big') << 128
+_ST = [b'', 0]
+def seed_rng(tag): _ST[0] = tag.encode(); _ST[1] = 0
+def rnd():  # deterministic: keccak(tag || counter), top 128 bits
+    _ST[1] += 1; return kk(_ST[0] + _ST[1].to_bytes(8, 'big')) & M128
 def is_pow2(x): return x & (x - 1) == 0
 
 def digits(d, w, l):
     if is_pow2(w):
         lw = w.bit_length() - 1
         return [(d >> (i * lw)) & (w - 1) for i in range(l)]
-    x = d >> 128; out = []
+    x = d % (w ** l); out = []
     for _ in range(l):
         out.append(x % w); x //= w
     return out
+
+def accepted(d, w, l):
+    # PR 152's unbiased one-draw decoder: accept d < floor(2^256/w^l)*w^l, decode d mod w^l.
+    # Every one of the w^l words then has exactly floor(2^256/w^l) preimages.
+    return is_pow2(w) or d < (2**256 // w**l) * w**l
 
 def wots_adrs(L, tree, leaf): return (L << 224) | (tree << 128) | (leaf << 64)
 def chain(seed, base, val, start, steps):
@@ -54,7 +62,7 @@ def grind_count(args):
     c = start
     while c < limit:
         h = keccak.new(digest_bits=256); h.update(pre + w32(c)); d = int.from_bytes(h.digest(), 'big')
-        if sum(digits(d, w, l)) == S: return c
+        if accepted(d, w, l) and sum(digits(d, w, l)) == S: return c
         c += stride
     return None
 
@@ -64,13 +72,13 @@ def grind_R(args):
     for i in range(start, start + n):
         R = (kk(i.to_bytes(8, 'big') + b'R') & M128)
         d = kk(w32(seed) + w32(root) + w32(R) + w32(msg) + b'\xff' * 32)
-        if (d >> zoff) & mask == 0: return (R, d)
+        if (d >> zoff) & mask == 0: return (i, R, d)
     return None
 
 def f16(x): return (x >> 128).to_bytes(16, 'big')
 
 def sign(K, A, Z, layers, pool):
-    seed = rnd(); msg = int.from_bytes(os.urandom(32), 'big')
+    seed = rnd(); msg = kk(_ST[0] + b'message')
     H = sum(u for u, *_ in layers)
     Lt = len(layers) - 1; ut, wt, lt, St = layers[-1]
     top_sks = [[rnd() for _ in range(lt)] for _ in range(1 << ut)]
@@ -84,10 +92,10 @@ def sign(K, A, Z, layers, pool):
     res = None; base = 0
     while res is None:
         n = 1 << 16
-        for r in pool.imap_unordered(grind_R, [(seed, root, msg, zoff, Z, base + t * n, n) for t in range(8)]):
-            if r and res is None: res = r
+        hits = [r for r in pool.map(grind_R, [(seed, root, msg, zoff, Z, base + t * n, n) for t in range(8)]) if r]
+        if hits: res = min(hits)  # smallest index i: deterministic
         base += 8 * n
-    R, digest = res
+    _, R, digest = res
     htIdx = (digest >> (zoff + Z)) & ((1 << H) - 1)
     u0 = layers[0][0]
     idxLeaf0, idxTree0 = htIdx & ((1 << u0) - 1), htIdx >> u0
@@ -115,7 +123,7 @@ def sign(K, A, Z, layers, pool):
                 if c is not None and (cnt is None or c < cnt): cnt = c
             start += step
         d = kk(w32(seed) + w32(wa) + w32(cur) + w32(cnt))
-        dg = digits(d, w, l); assert sum(dg) == S
+        dg = digits(d, w, l); assert accepted(d, w, l) and sum(dg) == S
         if L == Lt:
             sks = top_sks[idxLeaf]
             vals = [chain(seed, wa | (i << 32), sks[i], 0, dg[i]) for i in range(l)]
@@ -135,6 +143,7 @@ def sign(K, A, Z, layers, pool):
 
 if __name__ == '__main__':
     spec = json.loads(sys.argv[1])
+    seed_rng('pq-gas-v2/' + spec.get('tag', spec['name']))
     with Pool(8) as pool:
         out = sign(spec['K'], spec['A'], spec['Z'], [tuple(x) for x in spec['layers']], pool)
     out['spec'] = spec

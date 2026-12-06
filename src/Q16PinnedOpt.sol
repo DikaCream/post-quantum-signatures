@@ -61,7 +61,8 @@ contract Q16PinnedOpt {
         mstore(0x40, currentNode)
         mstore(0x60, shr(224, calldataload(countPtr)))
         let d := keccak256(0x00, 0x80)
-        d := shr(128, d)
+        if iszero(lt(d, 0xffffffffffffffffffffffffffffffff6356dba785d46cac5e18000000000000)) { mstore(0x00, 0) return(0x00, 0x20) }
+        d := mod(d, 0x260154fc36cbf42778f24000000000000)
         let digitSum := 0
         let outPtr := 0x80
         for { } lt(sigPtr, countPtr) { sigPtr := add(sigPtr, 16) } {

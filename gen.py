@@ -104,12 +104,13 @@ def gen(name, K, A, Z, layers):
             lw = w.bit_length() - 1
             p(f"        for {{ let ii := 0 }} lt(ii, {l}) {{ ii := add(ii, 1) }} {{ digitSum := add(digitSum, and(shr(mul(ii, {lw}), d), {w - 1})) }}")
         else:
-            p("        let x := shr(128, d)")
+            p(f"        if iszero(lt(d, {hex((2**256 // w**l) * w**l)})) {{ mstore(0x00, 0) return(0x00, 0x20) }}")
+            p(f"        let x := mod(d, {hex(w**l)})")
             p(f"        for {{ let ii := 0 }} lt(ii, {l}) {{ ii := add(ii, 1) }} {{ digitSum := add(digitSum, mod(x, {w})) x := div(x, {w}) }}")
         p(f"        if iszero(eq(digitSum, {S})) {{ mstore(0x00, 0) return(0x00, 0x20) }}")
         p(f"        let wotsPtr := add(sigBase, {off})")
         if not is_pow2(w):
-            p("        x := shr(128, d)")
+            p(f"        x := mod(d, {hex(w**l)})")
         p(f"        for {{ let i := 0 }} lt(i, {l}) {{ i := add(i, 1) }} {{")
         if is_pow2(w):
             p(f"          let digit := and(shr(mul(i, {lw}), d), {w - 1})")

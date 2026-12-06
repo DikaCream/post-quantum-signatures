@@ -66,11 +66,12 @@ contract Q20Floor {
         mstore(0x60, count)
         let d := keccak256(0x00, 0x80)
         let digitSum := 0
-        let x := shr(128, d)
+        if iszero(lt(d, 0xfffffffffffffffffffffffffffffffded092e819efbe573edd88292879e2368)) { mstore(0x00, 0) return(0x00, 0x20) }
+        let x := mod(d, 0x233857606b635c1936f7b8d710cac7951)
         for { let ii := 0 } lt(ii, 46) { ii := add(ii, 1) } { digitSum := add(digitSum, mod(x, 7)) x := div(x, 7) }
         if iszero(eq(digitSum, 199)) { mstore(0x00, 0) return(0x00, 0x20) }
         let wotsPtr := add(sigBase, 1824)
-        x := shr(128, d)
+        x := mod(d, 0x233857606b635c1936f7b8d710cac7951)
         for { let i := 0 } lt(i, 46) { i := add(i, 1) } {
           let digit := mod(x, 7)
           x := div(x, 7)
@@ -114,11 +115,12 @@ contract Q20Floor {
         mstore(0x60, count)
         let d := keccak256(0x00, 0x80)
         let digitSum := 0
-        let x := shr(128, d)
+        if iszero(lt(d, 0xfffffffffffffffffffffffffffffffded092e819efbe573edd88292879e2368)) { mstore(0x00, 0) return(0x00, 0x20) }
+        let x := mod(d, 0x233857606b635c1936f7b8d710cac7951)
         for { let ii := 0 } lt(ii, 46) { ii := add(ii, 1) } { digitSum := add(digitSum, mod(x, 7)) x := div(x, 7) }
         if iszero(eq(digitSum, 199)) { mstore(0x00, 0) return(0x00, 0x20) }
         let wotsPtr := add(sigBase, 2772)
-        x := shr(128, d)
+        x := mod(d, 0x233857606b635c1936f7b8d710cac7951)
         for { let i := 0 } lt(i, 46) { i := add(i, 1) } {
           let digit := mod(x, 7)
           x := div(x, 7)

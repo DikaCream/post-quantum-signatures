@@ -1,0 +1,150 @@
+{
+ "Q16Bytes": [
+  {
+   "sig": "sig_Q16Bytes.json",
+   "exec": 68072,
+   "tx": 146450,
+   "zero": 133,
+   "floor_binds": true
+  },
+  {
+   "sig": "var_Q16Bytes_1.json",
+   "exec": 68072,
+   "tx": 146360,
+   "zero": 136,
+   "floor_binds": true
+  },
+  {
+   "sig": "var_Q16Bytes_2.json",
+   "exec": 68072,
+   "tx": 146390,
+   "zero": 135,
+   "floor_binds": true
+  },
+  {
+   "sig": "var_Q16Bytes_3.json",
+   "exec": 68072,
+   "tx": 146300,
+   "zero": 138,
+   "floor_binds": true
+  },
+  {
+   "sig": "var_Q16Bytes_4.json",
+   "exec": 68072,
+   "tx": 146270,
+   "zero": 139,
+   "floor_binds": true
+  }
+ ],
+ "Q16Floor": [
+  {
+   "sig": "sig_Q16Floor.json",
+   "exec": 61026,
+   "tx": 158240,
+   "zero": 124,
+   "floor_binds": true
+  },
+  {
+   "sig": "var_Q16Floor_1.json",
+   "exec": 61026,
+   "tx": 158480,
+   "zero": 116,
+   "floor_binds": true
+  },
+  {
+   "sig": "var_Q16Floor_2.json",
+   "exec": 61026,
+   "tx": 158300,
+   "zero": 122,
+   "floor_binds": true
+  },
+  {
+   "sig": "var_Q16Floor_3.json",
+   "exec": 61026,
+   "tx": 158390,
+   "zero": 119,
+   "floor_binds": true
+  },
+  {
+   "sig": "var_Q16Floor_4.json",
+   "exec": 61026,
+   "tx": 158450,
+   "zero": 117,
+   "floor_binds": true
+  }
+ ],
+ "Q20Mix3224": [
+  {
+   "sig": "sig_Q20Mix3224.json",
+   "exec": 88923,
+   "tx": 162927,
+   "zero": 111,
+   "floor_binds": false
+  },
+  {
+   "sig": "var_Q20Mix3224_1.json",
+   "exec": 88923,
+   "tx": 162855,
+   "zero": 117,
+   "floor_binds": false
+  },
+  {
+   "sig": "var_Q20Mix3224_2.json",
+   "exec": 88923,
+   "tx": 162891,
+   "zero": 114,
+   "floor_binds": false
+  },
+  {
+   "sig": "var_Q20Mix3224_3.json",
+   "exec": 88923,
+   "tx": 162807,
+   "zero": 121,
+   "floor_binds": false
+  },
+  {
+   "sig": "var_Q20Mix3224_4.json",
+   "exec": 88923,
+   "tx": 162855,
+   "zero": 117,
+   "floor_binds": false
+  }
+ ],
+ "Q20Floor": [
+  {
+   "sig": "sig_Q20Floor.json",
+   "exec": 76423,
+   "tx": 173330,
+   "zero": 133,
+   "floor_binds": true
+  },
+  {
+   "sig": "var_Q20Floor_1.json",
+   "exec": 76423,
+   "tx": 173390,
+   "zero": 131,
+   "floor_binds": true
+  },
+  {
+   "sig": "var_Q20Floor_2.json",
+   "exec": 76423,
+   "tx": 173210,
+   "zero": 137,
+   "floor_binds": true
+  },
+  {
+   "sig": "var_Q20Floor_3.json",
+   "exec": 76423,
+   "tx": 173480,
+   "zero": 128,
+   "floor_binds": true
+  },
+  {
+   "sig": "var_Q20Floor_4.json",
+   "exec": 76423,
+   "tx": 173300,
+   "zero": 134,
+   "floor_binds": true
+  }
+ ]
+}

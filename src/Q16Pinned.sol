@@ -66,11 +66,12 @@ contract Q16Pinned {
         mstore(0x60, count)
         let d := keccak256(0x00, 0x80)
         let digitSum := 0
-        let x := shr(128, d)
+        if iszero(lt(d, 0xffffffffffffffffffffffffffffffff6356dba785d46cac5e18000000000000)) { mstore(0x00, 0) return(0x00, 0x20) }
+        let x := mod(d, 0x260154fc36cbf42778f24000000000000)
         for { let ii := 0 } lt(ii, 50) { ii := add(ii, 1) } { digitSum := add(digitSum, mod(x, 6)) x := div(x, 6) }
         if iszero(eq(digitSum, 180)) { mstore(0x00, 0) return(0x00, 0x20) }
         let wotsPtr := add(sigBase, 2336)
-        x := shr(128, d)
+        x := mod(d, 0x260154fc36cbf42778f24000000000000)
         for { let i := 0 } lt(i, 50) { i := add(i, 1) } {
           let digit := mod(x, 6)
           x := div(x, 6)

@@ -61,7 +61,8 @@ contract Q20FloorOpt {
         mstore(0x40, currentNode)
         mstore(0x60, shr(224, calldataload(countPtr)))
         let d := keccak256(0x00, 0x80)
-        d := shr(128, d)
+        if iszero(lt(d, 0xfffffffffffffffffffffffffffffffded092e819efbe573edd88292879e2368)) { mstore(0x00, 0) return(0x00, 0x20) }
+        d := mod(d, 0x233857606b635c1936f7b8d710cac7951)
         let digitSum := 0
         let outPtr := 0x80
         for { } lt(sigPtr, countPtr) { sigPtr := add(sigPtr, 16) } {
@@ -107,7 +108,8 @@ contract Q20FloorOpt {
         mstore(0x40, currentNode)
         mstore(0x60, shr(224, calldataload(countPtr)))
         let d := keccak256(0x00, 0x80)
-        d := shr(128, d)
+        if iszero(lt(d, 0xfffffffffffffffffffffffffffffffded092e819efbe573edd88292879e2368)) { mstore(0x00, 0) return(0x00, 0x20) }
+        d := mod(d, 0x233857606b635c1936f7b8d710cac7951)
         let digitSum := 0
         let outPtr := 0x80
         for { } lt(sigPtr, countPtr) { sigPtr := add(sigPtr, 16) } {

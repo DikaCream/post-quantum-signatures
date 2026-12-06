@@ -85,7 +85,8 @@ def gen(name, K, A, Z, layers):
         p("        mstore(0x60, shr(224, calldataload(countPtr)))")
         p("        let d := keccak256(0x00, 0x80)")
         if not is_pow2(w):
-            p("        d := shr(128, d)")
+            p(f"        if iszero(lt(d, {hex((2**256 // w**l) * w**l)})) {{ mstore(0x00, 0) return(0x00, 0x20) }}")
+            p(f"        d := mod(d, {hex(w**l)})")
         p("        let digitSum := 0")
         p("        let outPtr := 0x80")
         p("        for { } lt(sigPtr, countPtr) { sigPtr := add(sigPtr, 16) } {")

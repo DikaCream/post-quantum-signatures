@@ -61,7 +61,8 @@ contract Q16BytesOpt {
         mstore(0x40, currentNode)
         mstore(0x60, shr(224, calldataload(countPtr)))
         let d := keccak256(0x00, 0x80)
-        d := shr(128, d)
+        if iszero(lt(d, 0xfffffffffffffffffffffffffffffffea019dbf6acc4c736e78266c100000000)) { mstore(0x00, 0) return(0x00, 0x20) }
+        d := mod(d, 0x268612632a32d73f994f8d19c80000000)
         let digitSum := 0
         let outPtr := 0x80
         for { } lt(sigPtr, countPtr) { sigPtr := add(sigPtr, 16) } {

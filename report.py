@@ -18,7 +18,7 @@ for s in sp:
         r = run(c, f'sig_{n}.json')
         assert r['valid'] and r['status'] == '0x1' and r['tx_check'], (c, r)
         e = r['exec_gas']
-        row[tag] = dict(contract=c, exec=e, tx_gas=r['gasUsed'], tx_floor_binds=r['floor_binds'],
+        row[tag] = dict(contract=c, exec=e, keccak_ops=r['keccak_ops'], trace_steps=r['trace_steps'], tx_gas=r['gasUsed'], tx_floor_binds=r['floor_binds'],
                         calldata_bytes=r['calldata_bytes'], calldata_zero=r['calldata_zero'],
                         track_gas_measured=max(40 * B, 16 * B + e), track_floor_binds=40 * B >= 16 * B + e)
     rows.append(row)

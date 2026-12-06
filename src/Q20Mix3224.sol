@@ -66,11 +66,12 @@ contract Q20Mix3224 {
         mstore(0x60, count)
         let d := keccak256(0x00, 0x80)
         let digitSum := 0
-        let x := shr(128, d)
+        if iszero(lt(d, 0xfffffffffffffffffffffffffffffffe44dccae4dcb066136000000000000000)) { mstore(0x00, 0) return(0x00, 0x20) }
+        let x := mod(d, 0x327cb2734119d3b7a9000000000000000)
         for { let ii := 0 } lt(ii, 30) { ii := add(ii, 1) } { digitSum := add(digitSum, mod(x, 20)) x := div(x, 20) }
         if iszero(eq(digitSum, 410)) { mstore(0x00, 0) return(0x00, 0x20) }
         let wotsPtr := add(sigBase, 1824)
-        x := shr(128, d)
+        x := mod(d, 0x327cb2734119d3b7a9000000000000000)
         for { let i := 0 } lt(i, 30) { i := add(i, 1) } {
           let digit := mod(x, 20)
           x := div(x, 20)

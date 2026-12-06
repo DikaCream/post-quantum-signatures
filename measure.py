@@ -23,11 +23,14 @@ def run(contract, sigfile):
     req = urllib.request.Request(RPC, data=json.dumps({"jsonrpc":"2.0","id":1,"method":"debug_traceTransaction","params":[r["transactionHash"], {"disableStack":True,"disableMemory":True,"disableStorage":True}]}).encode(), headers={"Content-Type":"application/json"})
     tr = json.loads(urllib.request.urlopen(req).read())["result"]
     logs = tr["structLogs"]
+    import gzip, os; os.makedirs("traces", exist_ok=True)
+    with gzip.open(f"traces/{contract.split('=')[0]}__{os.path.basename(sigfile)[:-5]}.jsonl.gz", "wt") as fh:
+        for x in logs: fh.write(json.dumps([x["pc"], x["op"], x["gas"], x["gasCost"], x["depth"]]) + "\n")
     exec_gas = logs[0]["gas"] - (logs[-1]["gas"] - logs[-1]["gasCost"])
     sig = bytes.fromhex(s["sig"][2:])
     return dict(contract=contract, sig=sigfile, valid=ok.endswith("1"), status=r["status"], gasUsed=used,
                 calldata_bytes=len(b), calldata_zero=z, std_calldata=std, floor_calldata=floor,
-                exec_gas=exec_gas, exec_derived=used - 21000 - std, floor_binds=(21000 + floor >= 21000 + std + exec_gas), tx_check=(used == max(21000 + std + exec_gas, 21000 + floor)), sig_bytes=len(sig), sig_zero=sig.count(0))
+                exec_gas=exec_gas, keccak_ops=sum(1 for x in logs if x["op"] in ("KECCAK256","SHA3")), trace_steps=len(logs), exec_derived=used - 21000 - std, floor_binds=(21000 + floor >= 21000 + std + exec_gas), tx_check=(used == max(21000 + std + exec_gas, 21000 + floor)), sig_bytes=len(sig), sig_zero=sig.count(0))
 if __name__ == "__main__":
     for pair in sys.argv[1:]:
         c, f = pair.split(":"); print(json.dumps(run(c, f)))

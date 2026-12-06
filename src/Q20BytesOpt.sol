@@ -61,7 +61,8 @@ contract Q20BytesOpt {
         mstore(0x40, currentNode)
         mstore(0x60, shr(224, calldataload(countPtr)))
         let d := keccak256(0x00, 0x80)
-        d := shr(128, d)
+        if iszero(lt(d, 0xfffffffffffffffffffffffffffffffe44dccae4dcb066136000000000000000)) { mstore(0x00, 0) return(0x00, 0x20) }
+        d := mod(d, 0x327cb2734119d3b7a9000000000000000)
         let digitSum := 0
         let outPtr := 0x80
         for { } lt(sigPtr, countPtr) { sigPtr := add(sigPtr, 16) } {
@@ -107,7 +108,8 @@ contract Q20BytesOpt {
         mstore(0x40, currentNode)
         mstore(0x60, shr(224, calldataload(countPtr)))
         let d := keccak256(0x00, 0x80)
-        d := shr(128, d)
+        if iszero(lt(d, 0xfffffffffffffffffffffffffffffffe44dccae4dcb066136000000000000000)) { mstore(0x00, 0) return(0x00, 0x20) }
+        d := mod(d, 0x327cb2734119d3b7a9000000000000000)
         let digitSum := 0
         let outPtr := 0x80
         for { } lt(sigPtr, countPtr) { sigPtr := add(sigPtr, 16) } {

@@ -1,0 +1,532 @@
+[
+ {
+  "name": "C13Gen",
+  "label": "upstream C13 (h=22,d=2,a=19,k=7,w=8,l=43,S=208)",
+  "params": {
+   "K": 7,
+   "A": 19,
+   "Z": 19,
+   "layers": [
+    [
+     11,
+     8,
+     43,
+     208
+    ],
+    [
+     11,
+     8,
+     43,
+     208
+    ]
+   ]
+  },
+  "bytes": 3688,
+  "ops": 335,
+  "proxy_exec": 101176,
+  "proxy_gas": 160184,
+  "credited_gas": null,
+  "c13shape": {
+   "contract": "C13Gen",
+   "exec": 106123,
+   "tx_gas": 187531,
+   "tx_floor_binds": false,
+   "calldata_bytes": 3876,
+   "calldata_zero": 134,
+   "track_gas_measured": 165131,
+   "track_floor_binds": false
+  },
+  "c7shape": {
+   "contract": "C13Opt",
+   "exec": 80778,
+   "tx_gas": 172020,
+   "tx_floor_binds": true,
+   "calldata_bytes": 3876,
+   "calldata_zero": 134,
+   "track_gas_measured": 147520,
+   "track_floor_binds": true
+  },
+  "upstream": {
+   "contract": "UpC13=SphincsC13Asm",
+   "exec": 106672,
+   "tx_gas": 188080,
+   "tx_floor_binds": false,
+   "calldata_bytes": 3876,
+   "calldata_zero": 134,
+   "track_gas_measured": 165680,
+   "track_floor_binds": false
+  }
+ },
+ {
+  "name": "C7Gen",
+  "label": "upstream C7 (h=24,d=2,a=16,k=8,w=8,l=43,S=151)",
+  "params": {
+   "K": 8,
+   "A": 16,
+   "Z": 16,
+   "layers": [
+    [
+     12,
+     8,
+     43,
+     151
+    ],
+    [
+     12,
+     8,
+     43,
+     151
+    ]
+   ]
+  },
+  "bytes": 3704,
+  "ops": 450,
+  "proxy_exec": 123509,
+  "proxy_gas": 182773,
+  "credited_gas": 182773,
+  "c13shape": {
+   "contract": "C7Gen",
+   "exec": 125711,
+   "tx_gas": 207239,
+   "tx_floor_binds": false,
+   "calldata_bytes": 3876,
+   "calldata_zero": 124,
+   "track_gas_measured": 184975,
+   "track_floor_binds": false
+  },
+  "c7shape": {
+   "contract": "C7Opt",
+   "exec": 96219,
+   "tx_gas": 177747,
+   "tx_floor_binds": false,
+   "calldata_bytes": 3876,
+   "calldata_zero": 124,
+   "track_gas_measured": 155483,
+   "track_floor_binds": false
+  },
+  "upstream": {
+   "contract": "UpC7=SphincsC7Asm",
+   "exec": 95803,
+   "tx_gas": 177331,
+   "tx_floor_binds": false,
+   "calldata_bytes": 3876,
+   "calldata_zero": 124,
+   "track_gas_measured": 155067,
+   "track_floor_binds": false
+  }
+ },
+ {
+  "name": "Q16Floor",
+  "label": "q16 G* floor witness 134,547 (1,13,9,17,20,6,50,181)",
+  "params": {
+   "K": 9,
+   "A": 17,
+   "Z": 20,
+   "layers": [
+    [
+     13,
+     6,
+     50,
+     181
+    ]
+   ]
+  },
+  "bytes": 3348,
+  "ops": 231,
+  "proxy_exec": 80979,
+  "proxy_gas": 134547,
+  "credited_gas": 134547,
+  "c13shape": {
+   "contract": "Q16Floor",
+   "exec": 77747,
+   "tx_gas": 158180,
+   "tx_floor_binds": true,
+   "calldata_bytes": 3524,
+   "calldata_zero": 126,
+   "track_gas_measured": 133920,
+   "track_floor_binds": true
+  },
+  "c7shape": {
+   "contract": "Q16FloorOpt",
+   "exec": 60987,
+   "tx_gas": 158180,
+   "tx_floor_binds": true,
+   "calldata_bytes": 3524,
+   "calldata_zero": 126,
+   "track_gas_measured": 133920,
+   "track_floor_binds": true
+  }
+ },
+ {
+  "name": "Q16Pinned",
+  "label": "q16 pinned z=a witness 135,191 (1,14,9,17,17,6,50,180)",
+  "params": {
+   "K": 9,
+   "A": 17,
+   "Z": 17,
+   "layers": [
+    [
+     14,
+     6,
+     50,
+     180
+    ]
+   ]
+  },
+  "bytes": 3364,
+  "ops": 233,
+  "proxy_exec": 81367,
+  "proxy_gas": 135191,
+  "credited_gas": 135191,
+  "c13shape": {
+   "contract": "Q16Pinned",
+   "exec": 78190,
+   "tx_gas": 159160,
+   "tx_floor_binds": true,
+   "calldata_bytes": 3556,
+   "calldata_zero": 136,
+   "track_gas_measured": 134560,
+   "track_floor_binds": true
+  },
+  "c7shape": {
+   "contract": "Q16PinnedOpt",
+   "exec": 61367,
+   "tx_gas": 159160,
+   "tx_floor_binds": true,
+   "calldata_bytes": 3556,
+   "calldata_zero": 136,
+   "track_gas_measured": 134560,
+   "track_floor_binds": true
+  }
+ },
+ {
+  "name": "Q20Floor",
+  "label": "q20 uniform G* floor witness 153,705 (2,13,8,15,19,7,46,199)",
+  "params": {
+   "K": 8,
+   "A": 15,
+   "Z": 19,
+   "layers": [
+    [
+     13,
+     7,
+     46,
+     199
+    ],
+    [
+     13,
+     7,
+     46,
+     199
+    ]
+   ]
+  },
+  "bytes": 3720,
+  "ops": 299,
+  "proxy_exec": 94185,
+  "proxy_gas": 153705,
+  "credited_gas": 153705,
+  "c13shape": {
+   "contract": "Q20Floor",
+   "exec": 102063,
+   "tx_gas": 184043,
+   "tx_floor_binds": false,
+   "calldata_bytes": 3908,
+   "calldata_zero": 129,
+   "track_gas_measured": 161583,
+   "track_floor_binds": false
+  },
+  "c7shape": {
+   "contract": "Q20FloorOpt",
+   "exec": 76345,
+   "tx_gas": 173450,
+   "tx_floor_binds": true,
+   "calldata_bytes": 3908,
+   "calldata_zero": 129,
+   "track_gas_measured": 148800,
+   "track_floor_binds": true
+  }
+ },
+ {
+  "name": "Q20Pinned",
+  "label": "q20 pinned z=a witness 153,920 (2,12,7,18,18,6,50,179)",
+  "params": {
+   "K": 7,
+   "A": 18,
+   "Z": 18,
+   "layers": [
+    [
+     12,
+     6,
+     50,
+     179
+    ],
+    [
+     12,
+     6,
+     50,
+     179
+    ]
+   ]
+  },
+  "bytes": 3848,
+  "ops": 287,
+  "proxy_exec": 91854,
+  "proxy_gas": 153920,
+  "credited_gas": 153920,
+  "c13shape": {
+   "contract": "Q20Pinned",
+   "exec": 102856,
+   "tx_gas": 186860,
+   "tx_floor_binds": false,
+   "calldata_bytes": 4036,
+   "calldata_zero": 131,
+   "track_gas_measured": 164424,
+   "track_floor_binds": false
+  },
+  "c7shape": {
+   "contract": "Q20PinnedOpt",
+   "exec": 76392,
+   "tx_gas": 178510,
+   "tx_floor_binds": true,
+   "calldata_bytes": 4036,
+   "calldata_zero": 131,
+   "track_gas_measured": 153920,
+   "track_floor_binds": true
+  }
+ },
+ {
+  "name": "Q20Mixed",
+  "label": "q20 mixed-layer witness 152,725 [(12,7,46,200) bottom,(13,6,50,180) top], z=20",
+  "params": {
+   "K": 8,
+   "A": 15,
+   "Z": 20,
+   "layers": [
+    [
+     12,
+     7,
+     46,
+     200
+    ],
+    [
+     13,
+     6,
+     50,
+     180
+    ]
+   ]
+  },
+  "bytes": 3768,
+  "ops": 290,
+  "proxy_exec": 92437,
+  "proxy_gas": 152725,
+  "credited_gas": 152725,
+  "c13shape": {
+   "contract": "Q20Mixed",
+   "exec": 101832,
+   "tx_gas": 184540,
+   "tx_floor_binds": false,
+   "calldata_bytes": 3940,
+   "calldata_zero": 111,
+   "track_gas_measured": 162120,
+   "track_floor_binds": false
+  },
+  "c7shape": {
+   "contract": "Q20MixedOpt",
+   "exec": 75875,
+   "tx_gas": 175270,
+   "tx_floor_binds": true,
+   "calldata_bytes": 3940,
+   "calldata_zero": 111,
+   "track_gas_measured": 150720,
+   "track_floor_binds": true
+  }
+ },
+ {
+  "name": "Q16Bytes",
+  "label": "q16 byte-floor witness 3,044 B (1,13,9,17,20,18,31,375)",
+  "params": {
+   "K": 9,
+   "A": 17,
+   "Z": 20,
+   "layers": [
+    [
+     13,
+     18,
+     31,
+     375
+    ]
+   ]
+  },
+  "bytes": 3044,
+  "ops": 314,
+  "proxy_exec": 97098,
+  "proxy_gas": 145802,
+  "credited_gas": 145802,
+  "c13shape": {
+   "contract": "Q16Bytes",
+   "exec": 84452,
+   "tx_gas": 155680,
+   "tx_floor_binds": false,
+   "calldata_bytes": 3236,
+   "calldata_zero": 129,
+   "track_gas_measured": 133156,
+   "track_floor_binds": false
+  },
+  "c7shape": {
+   "contract": "Q16BytesOpt",
+   "exec": 68033,
+   "tx_gas": 146570,
+   "tx_floor_binds": true,
+   "calldata_bytes": 3236,
+   "calldata_zero": 129,
+   "track_gas_measured": 121760,
+   "track_floor_binds": true
+  }
+ },
+ {
+  "name": "Q20Bytes",
+  "label": "q20 two-layer 3,256 B set (2,11,8,16,20,20,30,423)",
+  "params": {
+   "K": 8,
+   "A": 16,
+   "Z": 20,
+   "layers": [
+    [
+     11,
+     20,
+     30,
+     423
+    ],
+    [
+     11,
+     20,
+     30,
+     423
+    ]
+   ]
+  },
+  "bytes": 3256,
+  "ops": 442,
+  "proxy_exec": 121956,
+  "proxy_gas": 174052,
+  "credited_gas": 174052,
+  "c13shape": {
+   "contract": "Q20Bytes",
+   "exec": 115171,
+   "tx_gas": 189663,
+   "tx_floor_binds": false,
+   "calldata_bytes": 3428,
+   "calldata_zero": 113,
+   "track_gas_measured": 167267,
+   "track_floor_binds": false
+  },
+  "c7shape": {
+   "contract": "Q20BytesOpt",
+   "exec": 89098,
+   "tx_gas": 163590,
+   "tx_floor_binds": false,
+   "calldata_bytes": 3428,
+   "calldata_zero": 113,
+   "track_gas_measured": 141194,
+   "track_floor_binds": false
+  }
+ },
+ {
+  "name": "Q16Plain",
+  "label": "q16 plain k-tree byte floor 3,176 B (2,11,7,18,18,20,30,416)",
+  "params": {
+   "K": 7,
+   "A": 18,
+   "Z": 18,
+   "layers": [
+    [
+     11,
+     20,
+     30,
+     416
+    ],
+    [
+     11,
+     20,
+     30,
+     416
+    ]
+   ]
+  },
+  "bytes": 3176,
+  "ops": 451,
+  "proxy_exec": 123704,
+  "proxy_gas": 174520,
+  "credited_gas": null,
+  "c13shape": {
+   "contract": "Q16Plain",
+   "exec": 115987,
+   "tx_gas": 189239,
+   "tx_floor_binds": false,
+   "calldata_bytes": 3364,
+   "calldata_zero": 131,
+   "track_gas_measured": 166803,
+   "track_floor_binds": false
+  },
+  "c7shape": {
+   "contract": "Q16PlainOpt",
+   "exec": 89645,
+   "tx_gas": 162897,
+   "tx_floor_binds": false,
+   "calldata_bytes": 3364,
+   "calldata_zero": 131,
+   "track_gas_measured": 140461,
+   "track_floor_binds": false
+  }
+ },
+ {
+  "name": "Q20Mix3224",
+  "label": "q20 mixed-layer byte witness 3,224 B, k=8 a=15 z=20, [(12,20,30,410) bottom,(13,16,32,344) top]",
+  "params": {
+   "K": 8,
+   "A": 15,
+   "Z": 20,
+   "layers": [
+    [
+     12,
+     20,
+     30,
+     410
+    ],
+    [
+     13,
+     16,
+     32,
+     344
+    ]
+   ]
+  },
+  "bytes": 3224,
+  "ops": 440,
+  "proxy_exec": 121567,
+  "proxy_gas": 173151,
+  "credited_gas": 173151,
+  "c13shape": {
+   "contract": "Q20Mix3224",
+   "exec": 114591,
+   "tx_gas": 188535,
+   "tx_floor_binds": false,
+   "calldata_bytes": 3396,
+   "calldata_zero": 116,
+   "track_gas_measured": 166175,
+   "track_floor_binds": false
+  },
+  "c7shape": {
+   "contract": "Q20Mix3224Opt",
+   "exec": 88884,
+   "tx_gas": 162828,
+   "tx_floor_binds": false,
+   "calldata_bytes": 3396,
+   "calldata_zero": 116,
+   "track_gas_measured": 140468,
+   "track_floor_binds": false
+  }
+ }
+]

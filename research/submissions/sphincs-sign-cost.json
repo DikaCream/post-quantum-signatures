@@ -1,0 +1,53 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact Keccak-f[1600] cost of pinned leanSPHINCS key generation and signing, including failed counter searches (formal)",
+  "claim": "Selected theorem PQS.SphincsSignCost.sphincs_sign_cost (Lean 4.36.0, import EthLib.Cryptography.Proofs.LeanSphincs.Permutations at EthLib@7e6e4b91). For every permutation pi in EthLib's counting monad Counted that costs one call per state, every 32-byte secret key and every message: (1) KeyGenerationAndSigning.keygen pi costs exactly 271,361 permutations. (2) If signFields pi returns none (some hypertree layer exhausts its 2^32 WOTS+C counters), the cost is exactly 345,072 + 2^32, or 413,104 + c0 + 2^32, or 481,136 + c0 + c1 + 2^32, according to whether the bottom, middle or top layer is the first to fail, where c_l is the counter found by layer l. (3) If signFields pi returns some signature fields f, the cost is exactly 481,329 + c0 + c1 + c2, where c_l is the counter stored in f.layers at layer l. (4) sign pi has exactly the count of signFields pi, and its value is the signature bytes of those fields. The proof accounts for key expansion (2), key generation's internal top tree (271,359), PRF_msg (1), the two-call message digest, FORS opening (73,708), and each layer's capped counter search followed by the layer tree (265 * 2^h - 1 nodes, h = 8 below the top and the reused top tree at the top).",
+  "novelty": "Open PR #638 accounts for individual pinned leanSPHINCS signing stages but does not compose them into the end-to-end cost of signFields/sign, including the three failure exits of the capped counter search. Open PR #641 gives an end-to-end signer bill for leanXMSS, not leanSPHINCS. This record proves the exact end-to-end permutation count of the pinned leanSPHINCS keygen and sign, with the returned counters and each failure depth.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/638",
+      "relationship": "Exact stage accounting for pinned leanSPHINCS signing. This record composes the stages into end-to-end keygen and sign costs, including failed signing calls."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/641",
+      "relationship": "End-to-end leanXMSS signer cost. Different scheme; this record is the leanSPHINCS signer and key generation."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/LeanSphincs/Permutations.lean",
+      "relationship": "Counting monad Counted and helper lemmas imported and reused."
+    }
+  ],
+  "research_direction": "Exact machine-checked cost of pinned leanSPHINCS key generation and signing.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+        "title": "leanSPHINCS specification",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Defines keygen, signFields and sign.",
+        "priority_evidence": "Pinned via EthLib 7e6e4b91."
+      }
+    ],
+    "discovery_basis": "The end-to-end statement and proof were written for this record from the pinned definitions."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/sphincs-sign-cost.json",
+    "reproduce": "pnp preflight PR_NUMBER --wait. Selected theorem PQS.SphincsSignCost.sphincs_sign_cost; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7DEDE15F9180b54bd3387cDf47be678d565f6BBd",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "cursor"
+    },
+    "contributions": "Produced by an AI coding agent run for the PR author (GitHub DikaCream), who is the contributor of record. The agent wrote the statement, proofs and this record; leanVM and EthLib definitions and EthLib count lemmas are imported, not copied."
+  },
+  "limitations": "Counts are calls to the permutation argument of leanVM's specification, not of an implementation. The counters are data-dependent; the theorem expresses the cost in terms of the counters actually found or the failure depth, and does not bound their distribution."
+}

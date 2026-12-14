@@ -1,0 +1,57 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanSPHINCS two-level cache: top tree plus all 1,024 layer-1 trees give the pinned signatures with exactly 339,198 fewer Keccak-f (70.5%) (formal)",
+  "claim": "Selected theorem PQS.SphincsCache2.result (Lean 4.36.0, import EthLib.Cryptography.Proofs.LeanSphincs.Permutations at EthLib@7e6e4b91). signCached2 is the pinned slh_sign_internal (signWithExpandedKey) with key generation's public key fields and top tree passed in, and with the layer-1 tree of the signature's index read from a caller-supplied table (signLayerWith = the pinned signLayer with the tree levels supplied instead of rebuilt); every other step is the pinned one. Over any permutation pi in EthLib's counting monad Counted that costs one call per state, for every expanded key and message, with k := keygenInternal pi key, mc := the pinned treeLevels at layer 1 for each of the 1,024 layer-1 trees (List.range 1024).mapM, and c := signCached2 pi key k.value.1 k.value.2 mc.value message: (1) keygenInternal costs 271,359 and the layer-1 table costs exactly 1024 * (339,198 - 271,359) = 1,024 * 67,839 = 69,467,136; (2) c returns exactly the pinned signer's value (byte-identical signatures, including every failure); (3) every returned signature f costs c exactly 142,129 + c0 + c1 + c2 (c_l the WOTS+C counter in f.layers l), and the pinned signer costs exactly 339,198 more on it (481,327 + c0 + c1 + c2). Cache-depth frontier for the pinned scheme: depth 0 (pinned) 481,327; depth 1 (top tree, credited #1321) 209,968, 56.4% saved; depth 2 (this record) 142,129, 70.5% saved; the extra 67,839 per signature over depth 1 repays the table after exactly 1,024 signatures; depth 3 would need all 2^18 layer-0 trees (about 1.8e10 calls of precomputation), so depth 2 is the last practical depth.",
+  "novelty": "Credited #1321 (this author) caches only key generation's top tree; credited #959 gives the pinned end-to-end counts. Neither caches the layer-1 trees nor proves that a table of them preserves the pinned output. This record proves that the pinned signer's layer-1 tree can be served from a precomputed table of all 1,024 layer-1 trees with byte-identical signatures, gives the table's exact cost, the exact per-signature cost and saving, and the exact break-even, completing the cache-depth frontier of the pinned leanSPHINCS signer (0, 1, 2 practical; 3 infeasible).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1321",
+      "relationship": "Credited top-tree cache (depth 1): identical signatures, 271,359 fewer calls (209,968 + counters). This record adds the layer-1 table (depth 2) and proves 142,129 + counters, with the table cost and break-even."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/959",
+      "relationship": "Credited end-to-end Keccak-f counts of pinned leanSPHINCS keygen and signing (481,329 + counters from the secret key)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/721",
+      "relationship": "Parallel signing with private top-tree replicas (work/makespan scheduling). No layer-1 cache or output equivalence."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/LeanSphincs/Permutations.lean",
+      "relationship": "Counting monad Counted and helper lemmas imported and reused."
+    }
+  ],
+  "research_direction": "Machine-checked, output-preserving optimizations of the pinned leanSPHINCS signer and their exact Keccak-f cost.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+        "title": "leanSPHINCS specification",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Defines keygenInternal, keygen, signWithExpandedKey, signFields; signWithExpandedKey recomputes keygenInternal on every call.",
+        "priority_evidence": "Pinned via EthLib 7e6e4b91."
+      }
+    ],
+    "discovery_basis": "Extending the credited top-tree cache: the pinned signLayer rebuilds the layer-1 tree on every returned signature; the table signer, statement and proofs were written for this record from the pinned definitions."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/sphincs-two-level-cache.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/sphincs-two-level-cache.json --lean. Selected theorem PQS.SphincsCache2.result; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7DEDE15F9180b54bd3387cDf47be678d565f6BBd",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "cursor"
+    },
+    "contributions": "Produced by an AI coding agent run for the PR author (GitHub DikaCream), who is the contributor of record. The agent wrote the table signer, statement, proofs and this record; leanVM and EthLib definitions and EthLib count lemmas are imported, not copied (helper lemmas of credited #1321 are re-included in the source)."
+  },
+  "limitations": "Counts are calls to the permutation argument of leanVM's specification, not of an implementation. The layer-1 table holds 1,024 trees of 511 digests (about 8.4 MB at 16 bytes per digest) and is a storage/compute trade-off for long-lived signers; storage is not priced beyond this. The equality of outputs assumes the honest table; a corrupted table is not analysed. Failure-exit costs are not restated here (they follow from #1321 and the layer-1 lemma). Counters are data-dependent and their distribution is not bounded here."
+}

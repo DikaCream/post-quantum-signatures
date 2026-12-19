@@ -1,0 +1,51 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact leanXMSS leaf-index substitution and cross-leaf verification dichotomy (formal)",
+  "claim": "Over the pinned Policy v7 leanXMSS verifier (Statement.LeanXmss, leanEthereum/leanVM@b813e679) and any Keccak permutation π : KeccakState → Id KeccakState, we prove the exact cross-leaf verification dichotomy and leaf-index substitution law for verifyFields and otsLeaf: (1) Every pair of distinct leaves e₁ ≠ e₂ has a unique lowest-common-ancestor (LCA) split level k < 32 where e₁ / 2^k ≠ e₂ / 2^k, e₁ / 2^(k+1) = e₂ / 2^(k+1), e₁.testBit k ≠ e₂.testBit k, Nat.xor (e₁ / 2^k) 1 = e₂ / 2^k, their 16-byte node addresses addressBytes (hashDomainFields (.node (l+1) (e / 2^(l+1)))) coincide iff k ≤ l, and all OTS addresses (.message, .leaf, .chain) are strictly distinct; (2) Any two signatures accepted by verifyFields under one public key at distinct leaves e₁ ≠ e₂ are either LCA-consistent (reciprocal level-k siblings equal to each other's level-k treeFold, identical authentication paths for all l > k, and identical treeFold values for all k+1 ≤ l ≤ 32) or exhibit an explicit located node-hash collision at a shared address .node (l+1) (e₁ / 2^(l+1)) with k ≤ l < 32; (3) Substituting e₁ ↦ e₂ while keeping authenticationPath fixed is accepted without a node-hash collision only if both level-k folds equal the level-k path sibling, and conversely that equality forces identical verifyFields outcomes on every root; (4) LCA-consistent paths suffice for identical upper folds and identical verifyFields outcomes, and any two codeword-valid OTS openings at e₁ ≠ e₂ admit explicit spliced paths and a unique accepting root with zero collisions; (5) Conversely, any located level-k node-hash collision violating sibling reciprocity yields explicit paths and a public key accepting both leaves while violating LCA-consistency. Axioms: propext, Classical.choice, Quot.sound only; 0 custom definitions in Contribution.result.",
+  "novelty": "Establishes the first complete cross-leaf (e₁ ≠ e₂) verification and leaf-index substitution characterization for pinned leanXMSS verifyFields/otsLeaf/treeFold, unifying the exact binary-tree LCA address-meeting threshold (k ≤ l iff node addresses match), the two-sided cross-leaf dichotomy (reciprocal sibling & upper-path consistency vs located node-hash collision at l ∈ [k, 32)), the fixed-path leaf-index substitution law (forcing symmetric level-k folded siblings in the zero-collision regime), constructive zero-collision cross-leaf grafting, and constructive collision-branch sharpness. Prior leanXMSS binding results fix a single leaf index e₁ = e₂ (leaf equivocation, same/different-randomizer transcript binding) or vary the public key/root/path at a fixed leaf index; none characterize cross-leaf substitution or LCA-level sibling reciprocity.",
+  "prior_art": [
+    {
+      "reference": "Credited leanxmss-leaf-equivocation (research branch)",
+      "relationship": "Fixes a single leaf index e₁ = e₂ and characterizes differing otsLeaf values via a node collision; does not address distinct leaves e₁ ≠ e₂, LCA split levels, sibling reciprocity, or leaf-index substitution."
+    },
+    {
+      "reference": "Credited leanxmss-key-substitution-exact (research branch)",
+      "relationship": "Varies public key (root', P') for a fixed signature and fixed leaf index; does not substitute leafIndex or analyze cross-leaf acceptance under one public key."
+    },
+    {
+      "reference": "Credited leanxmss-different-randomizer-binding and leanxmss-ots-transcript-binding (research branch)",
+      "relationship": "Analyze two accepted signatures at the same leaf index e₁ = e₂ (same or different randomizer); neither treats cross-leaf (e₁ ≠ e₂) verification or Merkle LCA geometry."
+    },
+    {
+      "reference": "Credited leanxmss-tree-path-fold-root-law (research branch)",
+      "relationship": "Proves that the honest signer's treePath folds to treeNode; does not characterize arbitrary verifier inputs (verifyFields), cross-leaf substitution, or node-collision extraction."
+    },
+    {
+      "reference": "Open PR #2898 xmss-verify-fields-exact",
+      "relationship": "Characterizes verifyFields acceptance/rejection, codeword masking, and root/path fibers at a fixed leaf index sig.leafIndex; does not treat leaf-index substitution or distinct leaves e₁ ≠ e₂."
+    }
+  ],
+  "research_direction": "Exact structural and cryptographic verification laws for pinned leanXMSS: cross-leaf geometry, leaf-index substitution, and located collision extraction.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Audited all 900+ credited research-branch artifacts and open PRs on MuncleUscles/post-quantum-signatures as of 2026-12-19; no credited or open submission characterizes cross-leaf (e₁ ≠ e₂) verifyFields acceptance, LCA address-meeting threshold, or fixed-path leaf-index substitution on Statement.LeanXmss."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-leaf-index-substitution.json",
+    "reproduce": "Compile the artifact source (imports Statement.LeanXmss from leanEthereum/leanVM@b813e679) with Lean 4.36.0 using lean --trust=0; Contribution.result checks with axioms [propext, Classical.choice, Quot.sound] only and passes lean4lean, leanchecker, leanchecker-paranoid, con-leche, and con-ron."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7DEDE15F9180b54bd3387cDf47be678d565f6BBd",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "cursor"
+    },
+    "contributions": "Produced by an AI coding agent run for the PR author (GitHub DikaCream), who is the contributor of record. The agent designed the theorem, wrote all proofs, verified them against all 5 local native kernel checkers, and packaged the submission record; Statement.LeanXmss definitions are imported directly from leanEthereum/leanVM@b813e679."
+  },
+  "limitations": "Deterministic verifier-level characterization over an arbitrary Keccak permutation π; does not prove a probabilistic ROM/QROM advantage bound or full SUF-CMA reduction, and does not cover SPHINCS- or hypertree multi-layer XMSS variants."
+}

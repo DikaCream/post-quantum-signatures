@@ -1,0 +1,47 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact FIPS 205 SLH-DSA ADRS wire decode boundary: accept iff 32 bytes and canonical, complete 3-way error split (formal)",
+  "claim": "Over the pinned VCVio checked SLH-DSA address decoder SLHDSA.Adrs.decode (HashSig/SLHDSA/Address.lean, VCVio@de1c84d6), which is the external 32-byte FIPS 205 §4.2 ADRS wire boundary, Contribution.result proves five exact characterizations for every raw byte string: (1) decode raw = .ok w iff decodeExact 32 raw = .ok bytes, w.bytes = bytes and (Adrs.fromVector bytes).isCanonical = true, so an accepted wire carries exactly the input bytes; (2) some w is returned iff the input is exactly 32 bytes and parses to a canonical ADRS; (3) decode raw = .error (.invalidLength 32 raw.length) iff raw.length ≠ 32; (4) decode raw = .error (.invalidAddressType t) iff the 32 bytes parse and their type word equals t with AddrType.ofCode t = none; (5) decode raw = .error .noncanonicalAddress iff the 32 bytes parse, their type word is one of the seven recognized FIPS codes, and the parsed address is not canonical. Hence every input is accepted or rejected by exactly one of the three codec errors, in the decoder's own priority order (length, then unknown type, then noncanonical padding). Compiled with Lean 4.36.0, lean --trust=0; axioms [propext] only; no match, private or custom definitions in the statement.",
+  "novelty": "First exact accept/reject specification of the pinned checked FIPS 205 ADRS wire decoder as a total boundary contract: it ties success to the exact returned Adrs.Wire carrier and gives a complete, mutually exclusive classification of all three rejection errors the decoder can emit, including which inputs are reported as invalidAddressType versus noncanonicalAddress. Prior ADRS results concern serialization injectivity, type-word partitions, field omission aliasing, or canonicality necessity for setters; none specifies the checked decoder's error boundary.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1208",
+      "relationship": "Closed SLH-DSA ADRS canonicality frontier over a self-made tuple model: setTypeAndClear necessity/sufficiency and padding fibers. Different object (canonicality of structured addresses, not the checked wire decoder) and not over the pinned HashSig decoder; this result is the decoder's accept/reject and error-code contract."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3294",
+      "relationship": "Open pinned SLH-DSA splitDigest exact fiber (VCVio.HashSig.SLHDSA.Position): digest padding bits lost by the digest split. Unrelated codec (H_msg digest indices, not ADRS) and no error classification."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3036",
+      "relationship": "Open exact SLH-DSA ADRS omission bit-loss frontier: information destroyed by omitting address fields. About field omission, not about which wire inputs the checked decoder accepts or which error it reports."
+    },
+    {
+      "reference": "Credited leanSPHINCS Address.toBytes exact frontier (research branch)",
+      "relationship": "Injectivity and image of the leanSPHINCS 32-byte ADRS serialization (EthLib). Serialization-side result for a different pinned scheme; no decoder, no rejection errors."
+    }
+  ],
+  "research_direction": "Exact boundary contracts (acceptance and complete error classification) for pinned checked FIPS 205 SLH-DSA codecs.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Checked the research-branch submission slugs and PR titles/searches for ADRS and SLHDSA on MuncleUscles/post-quantum-signatures as of 2026-12-20 (research dc9e4a8a5c): ADRS cards cover serialization injectivity, type-word partitions, omission bit loss and canonicality fibers; none states the accept/reject iff or the three-way error classification of the pinned SLHDSA.Adrs.decode wire decoder."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/slhdsa-adrs-wire-decode-exact.json",
+    "reproduce": "Compile the artifact source (import VCVio.HashSig.SLHDSA.Address from the pinned VCVio@de1c84d6) with Lean 4.36.0 using lean --trust=0; Contribution.result checks with axioms [propext] only and the exported proof is checked by the native kernel checkers."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7DEDE15F9180b54bd3387cDf47be678d565f6BBd",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "cursor"
+    },
+    "contributions": "Produced by an AI coding agent run for the PR author (GitHub DikaCream), who is the contributor of record. The agent designed the theorem, wrote the proof, verified it locally against the native kernel checkers, and packaged the submission record; the SLHDSA.Adrs definitions are imported from the pinned VCVio@de1c84d6."
+  },
+  "limitations": "Deterministic codec-boundary characterization of the pinned 32-byte ADRS decoder; does not address the 22-byte SHA-2 ADRSc compression decoder, probabilistic security, or signature-level unforgeability."
+}

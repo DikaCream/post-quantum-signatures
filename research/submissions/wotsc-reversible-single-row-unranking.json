@@ -1,0 +1,68 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "WOTS+C reversible one-row coefficient decoder: exact rank equivalence with a 65-fold logical table reduction",
+  "claim": "For all positive integer radices w, layer lengths l, and target sums S <= l*(w-1), let m = min(S,l*(w-1)-S). The executable single-row decoder returns exactly the same Option (digit word, logical scan probe count) as the credited adaptive deficit encoder #921 on every rank, including rejection outside the layer capacity. Its coefficient buffer has m+1 cells, versus l+1 rows of m+1 cells in the full table. It builds the final coefficient row using a descending sliding-window update and rewinds one row using an ascending deconvolution with the old predecessor retained in one scalar. The theorem proves the exact row values on every index, the size-preserving forward update, the exact reverse-after-forward array identity (which restores the preceding array and its size), and correctness and rejection of the decoder for every rank. The row and decoder recursors pass the updated coefficient array and scalar state without a retained suffix table. At radix four, 64 chains, target sums 128 and 133, logical table cells fall from 4225 to 65 and 3900 to 60 respectively; the #374 radix-24 deficit example uses 123 rather than 4305 cells. The logical probe count of the existing rank scan is unchanged. This is an algorithmic storage result, not a new signature parameter set, EVM gas measurement, or security reduction.",
+  "novelty": "Credited #921 provides universal rank/unrank, deficit complementation, and a rectangular stored suffix table. #374 instantiates the deficit table and its scan. Credited #393 already accelerates forward construction of a stored table using prefix windows. Here a new executable rank decoder replaces that whole table with one reversible row, using both the descending sliding-window recurrence and the ascending inverse recurrence (preserving the previous untouched count before each write). The proof establishes a direct exact equality against the credited encoder, rather than re-proving the enumeration or merely specializing its parameters. This is a space versus arithmetic-access tradeoff for constrained signers/verifiers, including large non-power-of-two radix profiles; no new classical convolution identity is claimed. The result explicitly does not infer physical heap allocation or EVM gas.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/921",
+      "relationship": "Closest credited work: full suffix table, adaptive complement-deficit encoding and exact logical scan probes. Actual verified dependency supplies the reference encoder, count lookup and correctness theorems; this submission replaces its table by a reversible one-row buffer."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/374",
+      "relationship": "Executable deficit table on radix 24, 34 chains and target sum 660; retains all 35 suffix rows, 4305 cells. We match its rank order through the general encoder but use only 123 coefficient cells."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/393",
+      "relationship": "Credited prefix-window builder speeds next-row computation for the 35×123 stored table; its scope explicitly excludes a storage reduction. Our descending forward update and ascending inverse update share one coefficient buffer and reconstruct prior rows during unranking, removing the retained table."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2357",
+      "relationship": "Credited enumerative capacity and byte bounds for 64-chain pinned leanXMSS and leanSPHINCS layers; they motivate the concrete radix-four profiles but do not construct the reversible row decoder."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/152",
+      "relationship": "Uniform radix-word decoding and inherited SPHINCS- byte-floor witnesses. Their track tuples are (2792 B,449 hashes,167987 gas,9698479 signer hashes,65536 queries) and (3000 B,450 hashes,171509 gas,9903881 signer hashes,1048576 queries). We do not modify those cost or risk predicates."
+    }
+  ],
+  "research_direction": "Memory-efficient WOTS+C enumerative coding for constrained post-quantum signature implementations",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/921",
+        "title": "Universal WOTS+C deficit-table unranking",
+        "authors": [
+          "Amarudinn"
+        ],
+        "relationship": "Reference encoder and exact count semantics, imported through the credited dependency.",
+        "priority_evidence": "Credited record pr-921-96900ff4b5fe-40fcd344d62c."
+      }
+    ],
+    "discovery_basis": "Develop a reverse row update from the sliding-window relation C(n+1,s)+C(n,s-w)=C(n+1,s-1)+C(n,s), with out-of-range lag treated as zero, preserve the old predecessor during an ascending pass, and build in the opposite descending direction. Prove the row invariants and identical rank scan, then compare native Lean and independent enumeration."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wotsc-reversible-single-row-unranking.json",
+    "reproduce": "Run pnp check research/submissions/wotsc-reversible-single-row-unranking.json --lean using the current pinned Policy v7 verifier; selected theorem SingleBufferWots.result. Native Lean executable comparisons: 1414 ranks/rejections including five concrete profile boundary/midpoint cases on the final recursor implementation. Independent Python checked 11880 arbitrary nonnegative row round trips and 15284 enumerated rank/reject cases for the same recurrence."
+  },
+  "dependencies": [
+    {
+      "id": "pr-921-96900ff4b5fe-40fcd344d62c",
+      "use": "Use credited ways, row-count lookup_correct, table and fastLinear definitions, and the selected GeneralDeficitWots.result theorem for the existing adaptive encoder's accepted-word and rejection guarantees. The new proof body explicitly invokes the credited selected theorem.",
+      "importance": "The proof of exact one-row decoder equivalence deliberately reuses the already-credited enumerative scheme, ensuring identical rank order and rejection rather than duplicating its correctness result."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x7DEDE15F9180b54bd3387cDf47be678d565f6BBd",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "ChatGPT",
+      "harness": "codex"
+    },
+    "contributions": "Contributor-directed formalization: designed the reversible one-row coefficient algorithm, proved descending and ascending array-update invariants and mutual inversion, built a tail-recursive rank decoder with identical results, and tested against the existing implementation."
+  },
+  "limitations": "Counts logical coefficient cells in the single array, not physical heap allocation, arbitrary-precision limb widths, stack bytes, actual hardware performance, or EVM gas. The forward and inverse passes traverse the row; unlike the stored table, the decoder reconstructs a row at every digit. The abstract enumerative rank input and original digit order are those of #921; actual signing and verification integrations must agree on that encoding. No security reduction, new signature byte/gas/hash tuple, or improvement in the hash budget is claimed."
+}

@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Pinned leanSPHINCS native FORS level batches preserve the full verifier and ordered node-pair disclosures",
+  "claim": "For every pure permutation and every slot-exact batched hash implementation, all 24 pinned leanSPHINCS FORS roots after each of the ten authentication levels equal the scalar foldPath prefixes. The leaf round uses exactly 64-byte addressed messages and each path round uses 80-byte messages. The recovered root compression, original ordered node-pair disclosures, and full verifyFields Boolean are unchanged for every input, not only accepting signatures. The host candidate invokes native keccak256::hash_many on 24 fixed-size inputs per level (264 scalar singleton inputs become 66 four-lane groups; same 264 individual permutations), retaining tree-major pair order by storing the intermediate pairs. The final root compression is unchanged. On an AMD EPYC 7763, rustc 1.101.0, optimized original and batched code tested on the same CPU, three replay runs measured 4.00–4.26x FORS speedup and 1.45–1.99x full known-answer verifier speedup; 1,026 FORS inputs checked exact returned digests and 246,240 ordered pair disclosures, all 1,024 leaf positions per tree, plus 456 public synthetic negative fixtures compared complete verifier verdicts.",
+  "novelty": "The new work is a concrete host implementation of the pinned 24-tree recovery as eleven fixed-size level batches using actual hash_many, together with an exact simulation to the pinned per-tree foldPath and full verifyFields for arbitrary pure permutations. Instead of merely deriving an abstract makespan, it preserves the actual input framing, complete ordered pair stream consumed by the original Rust visitor, exact root and full verdict. Prior #4506 derives latency bounds without root compression, #4948 addresses bank/context wave reservations and #4123 establishes the batch hash abstraction; none supplies this native FORS substitution with preserved visitor order and measured complete verifier runtime.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4506",
+      "relationship": "Prior whole-tree lane latency lower bounds abstract hashes as equal-cost jobs; this result constructs an actual level-batch replacement for the native verifier, preserves digest, address inputs and ordered visitor disclosures, and measures native throughput."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4948",
+      "relationship": "Open FORS reserved wave completion theorem uses a bank-context scheduling model; this proof batches the actual 24 tree levels within one signature and keeps the complete verification result unchanged."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4123",
+      "relationship": "Credited proof of batched Keccak slot equivalence provides the base abstraction. This result uses that pointwise batch contract on the actual FORS leaf/node messages, retains tree-major callback order, and substitutes the computation into the complete native signature verifier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3619",
+      "relationship": "Native FORS root decomposition/locality covers independent tree recoveries. Here the computation traverses levels across the 24 trees and provides a reproducible host implementation and preserved callback stream."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/crates/lean_sphincs/src/fors.rs",
+      "relationship": "Pinned Rust scalar fors_recover runs tree-major and reports every pair before hashing. The candidate reorders independent hashes while storing each pair for tree-major replay."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/crates/keccak256/src/lanes.rs",
+      "relationship": "Pinned hash_many API on equal-length byte images, using 4-lane AVX2 on the tested host; digest output order preserved."
+    }
+  ],
+  "research_direction": "Concrete batched native leanSPHINCS FORS recovery with preserved verification topology and native ordered disclosures",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/crates/lean_sphincs/src/fors.rs",
+        "title": "Pinned leanSPHINCS FORS scalar recovery",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Pinned Rust scalar fors_recover runs tree-major and reports every pair before hashing. The candidate reorders independent hashes while storing each pair for tree-major replay.",
+        "priority_evidence": "Pinned b813e6792f81be77b6b6bef8baae539a0426fe48 in Policy v7."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4123",
+        "title": "Rust keccak256 crate batched path equivalence",
+        "authors": [
+          "brilliantnodes"
+        ],
+        "relationship": "Credited proof of batched Keccak slot equivalence provides the base abstraction. This result uses that pointwise batch contract on the actual FORS leaf/node messages, retains tree-major callback order, and substitutes the computation into the complete native signature verifier.",
+        "priority_evidence": "Merged 2026-12-24T17:54:58Z; native batch model."
+      }
+    ],
+    "discovery_basis": "Replace tree-major singleton hash invocations by level-major fixed-length native hash_many calls, record the tree and height of each child pair, replay the original visitor order, and derive the full verifier equivalence by the pointwise scalar-fold invariant."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-fors-native-batched-recovery.json",
+    "reproduce": "Run pnp check research/submissions/leansphincs-fors-native-batched-recovery.json --lean under Policy v7. Selected theorem ForsBatch.result. Apply the Rust patch and commands included in the artifact comment to pinned leanVM b813e679, then run the two native tests."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7DEDE15F9180b54bd3387cDf47be678d565f6BBd",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "ChatGPT",
+      "harness": "codex"
+    },
+    "contributions": "Contributor-directed native host batch implementation, formal pointwise simulation and full verifier substitution, fixed hash-input widths and ordered visitor preservation, and independent Rust replay."
+  },
+  "limitations": "The formal result assumes a pure permutation and slot-exact batch hashing, not machine-code verification of the SIMD implementation. The native code uses the already available hash_many and preserves callback data/order, not timing or panics or arbitrary external callback effects. The benchmark is a local CPU experiment on the pinned 144-bit profile, not the newer 17-tree profile, an end-to-end proving-time or security claim. Total individual Keccak permutations are unchanged; the speedup comes from SIMD batching. Temporary pair/input buffers add storage; the guest and no-SIMD fallback may keep the original scalar path. No protocol or signature changes are made."
+}

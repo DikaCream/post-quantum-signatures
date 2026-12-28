@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanSPHINCS different-randomizer binding at one index: located collision, lowered digit, or pure graft (formal)",
+  "claim": "For every permutation function pi (in the Id monad), public key (P, root), and message M, SphincsDiffRho.result proves a deterministic binding law over the pinned field-level verifier Statement.LeanSphincs.verifyFields for two accepted signatures s false and s true with different randomizers that hash to the same digest index idx (with arbitrary FORS leaf selections): (A) either the transcript locates a concrete event — a FORS-roots payload collision under equal FORS key, or at some hypertree layer a tree-node collision, a chain-end (leaf) collision, a chain-step collision above both openings where the walks differ and hash alike, a lowered WOTS+C codeword digit whose second chain value walks to the first, or an encoding collision — or else the two signatures form a pure randomizer graft (identical layer signatures, identical FORS roots, and identical FORS key); (B) conversely, replacing s false's randomizer with any rho' that preserves idx and any FORS opening recovering the same FORS key r false 0 yields an accepted signature, distinct from s false whenever rho' != (s false).randomizer. The statement uses only pinned Statement.LeanSphincs definitions (0 self-definitions in the statement) and only the three standard axioms (propext, Classical.choice, Quot.sound).",
+  "novelty": "Closes the explicit open limitation in credited PR #1104 (leansphincs-ots-transcript-binding, 225 pts), which handled only two accepted signatures sharing the same randomizer. Here the randomizers differ while the digest index agrees, so the FORS leaf selections may differ and WOTS+C codewords at any layer may differ; the theorem extracts an exact located witness (collision or lowered-digit preimage) or forces a pure randomizer graft over equal FORS roots, and proves the graft converse so the escape clause is sharp rather than an over-approximation. Extends the leanXMSS different-randomizer binding theorem of credited PR #1136 (475 pts) to the full multi-layer FORS + hypertree leanSPHINCS verifier, and complements credited PR #994 (position binding, 325 pts) and open PR #4303 (different indices). Compared with unmerged PR #2643 (which failed Lean 4.36 compilation at line 724 because it was only tested on a dummy replica), this submission fixes the proof, eliminates all 29 deprecation/linter warnings, and passes the real pinned Statement.LeanSphincs environment plus all six independent proof checkers.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1104",
+      "relationship": "Credited leanSPHINCS strong-forgery binding for one shared randomizer (225 pts). Its limitations explicitly leave different randomizers open; byte, digit, walk, and fold helper shapes are adapted from this record."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/994",
+      "relationship": "Credited leanSPHINCS position binding (325 pts): extracts a collision when two accepted signatures at one index differ below an agreeing hypertree or FORS position. Helper shapes are adapted from this record."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1136",
+      "relationship": "Credited leanXMSS different-randomizer binding with graft converse (475 pts). This submission establishes the corresponding full hypertree + FORS theorem for leanSPHINCS."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2643",
+      "relationship": "Unmerged closed PR that attempted this theorem on a dummy replica and failed Lean 4.36 verification ('No goals to be solved'). This submission adapts and fixes the proof, removes all 29 warnings, and verifies against pinned Statement.LeanSphincs and all six checkers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4303",
+      "relationship": "Open PR covering leanSPHINCS cross-index dichotomy (two accepted signatures at different indices); disjoint from the same-index different-randomizer regime proved here."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+      "relationship": "Pinned leanSPHINCS specification (verifyFields, SignatureFields, messageDigest, forsRecover, tweakableHash, TargetSum, treeFold, recoverChain)."
+    }
+  ],
+  "research_direction": "Exact deterministic transcript binding for pinned leanSPHINCS under differing randomizers at a single digest index.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Identified the open same-index different-randomizer gap left by PR #1104 and the failed-compilation PR #2643 draft, fixed the Lean 4.36 proof and all warnings against pinned Statement.LeanSphincs (leanVM@b813e679), and verified with leanexport, audit_driver, and all six independent checkers."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-different-randomizer-binding.json",
+    "reproduce": "Run pnp check research/submissions/leansphincs-different-randomizer-binding.json --lean. Locally verified against pinned Statement.LeanSphincs (leanVM@b813e679) on Lean 4.36.0 (0 errors, 0 warnings, 1.65 MB olean, 12.77 MB export, 222,732 nodes, 23,700 B formal statement, axioms propext/Classical.choice/Quot.sound) with all 6 checkers passing (lean4lean, leanchecker, leanchecker-paranoid, con-leche, con-ron, nanoda_bin)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7DEDE15F9180b54bd3387cDf47be678d565f6BBd",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Fixed, cleaned, and fully verified the leanSPHINCS different-randomizer binding theorem and graft converse against pinned Statement.LeanSphincs and all six independent proof checkers, adapting helper shapes from PR #1104, PR #994, and unmerged PR #2643."
+  },
+  "limitations": "Covers the same-index regime only: two accepted signatures at different digest indices open different FORS instances and hypertree paths (addressed separately in open PR #4303), and no probabilistic grinding-cost or random-oracle query bound is proved here. The pure-graft escape clause is genuine and sharp (as shown by part B): FORS openings at different leaves recovering the same FORS roots with identical layer signatures remain accepted under a fresh randomizer without producing a collision, and same-leaf opening differences over equal roots fall into that case rather than being further decomposed. Parts (A) and (B) are not a biconditional: deeper chain collisions, collisions between unrevealed values, or a FORS-roots collision are located by (A) without being produced by (B). Stated on field-level verifyFields (SignatureFields) for every key and every deterministic permutation function pi in the Id monad; wire-byte serialization and round-trip codecs are outside the statement."
+}

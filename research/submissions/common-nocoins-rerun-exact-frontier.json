@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Pinned Common.NoCoins coin-free recomputation exact: zero coin-cost and bind classification, cache-stable rerun, sharp coin witness (formal)",
+  "claim": "Exact frontier of pinned Common.NoCoins coin-free recomputation in the random-oracle model (LeanVM@b813e679, Common.NoCoins, Common.run_rerun, Common.noCoins_bind and Common.hq in formal/common/Common/Rerun.lean, with Common.QueryCostAtMost from Common/QueryCost.lean) in Lean 4.36.0. (1) Coin-freeness is exactly zero coin cost: for every computation X over coins and a hash oracle, NoCoins X if and only if X has QueryCostAtMost budget 0 for the weight charging 1 per coin query and 0 per hash query, with no slack in either direction. (2) Coin-freeness of a bind is exactly coin-freeness of the prefix together with coin-freeness of every continuation branch on the support of the prefix: NoCoins (X >>= f) iff NoCoins X and NoCoins (f a) for every a in support X; branches off the support are exactly the ones that may flip coins. (3) Recomputation is cache-stable and deterministic: if NoCoins X and z is a possible outcome of running X in the ROM from cache c, then from every later cache c' extending the final cache, the rerun is exactly the pure computation returning the same result with the cache unchanged and its support is exactly the singleton {(z.1, c')}. A verifier recomputing the same hash challenges for every opening therefore computes them once. (4) The boundary is sharp: a single coin query is not coin-free, its ROM run from any cache has support exactly {(0, c), (1, c)}, and it is never a pure computation returning a fixed result with the cache unchanged, so no cache extension makes a coin-flipping computation recomputable. (5) Coin-freeness is preserved through every simulation that answers hash queries by coin-free computations, whatever it does to coin queries it is never asked: NoCoins X implies NoCoins (simulateQ impl X) for every such impl. Normative basis: the pinned module header, which defines a coin-free computation as a function of the random oracle whose recomputation from any later cache returns the same result and leaves the cache unchanged, and upstream StaticSwap, where scheme hash computations are lifted as coin-free; upstream proves run_rerun but does not state the zero-coin-cost iff, the support-exact bind classification, the singleton-support rerun form, the sharp coin witness, or simulation preservation.",
+  "novelty": "Uncovered Common.NoCoins direction, by fresh three-gate search 2026-12-31 (see gates record): research submission slugs and open, merged and closed PR titles and bodies contain no NoCoins, coin-free, run_rerun or recomputation item, and code and PR search for those names is zero. The closest priors are the in-judging PiOnly hash-oracle expansion and SUF-CMA transport cards, which move games between oracle models, and credited rerun cards about charged attempts and fixed-tape diagonal reruns of signing procedures; none classifies coin-freeness itself. The new content is the exact boundary of recomputable-once ROM computation: coin-free iff zero coin-cost budget, bind classification exact on the support, cache-stable rerun with singleton support and probability 1, a sharp single-coin witness whose support is exactly two outcomes at every cache, and preservation through hash-answering simulations.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/common/Common/Rerun.lean",
+      "relationship": "Pinned upstream module: NoCoins, noCoins_bind, noCoins_hq and run_rerun. It does not state the zero-coin-cost iff, the support-exact bind classification, the singleton-support rerun form, the sharp coin witness, or simulation preservation, which are proved here."
+    },
+    {
+      "reference": "post-quantum-signatures in-judging common-pionly-expand-embed-exact-frontier (#5989) and sufcma transport (#5906)",
+      "relationship": "Hash-oracle expansion retraction/defect and game transport through answer maps. Different predicates: no NoCoins classification, no coin-cost budget iff, no cache-stable recomputation boundary."
+    },
+    {
+      "reference": "post-quantum-signatures credited charged-rerun and fixed-tape rerun cards",
+      "relationship": "Expected-charge and diagonal laws for rerunning signing attempts. They price reruns of coin-flipping procedures; they do not classify which computations are coin-free or recomputable from an extended cache."
+    }
+  ],
+  "research_direction": "Exact frontier of Common.NoCoins coin-free recomputation: zero coin-cost iff, bind classification, cache-stable rerun, sharp coin witness",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/common/Common/Rerun.lean",
+        "title": "LeanVM Common.Rerun (pinned)",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Pinned anchor module supplying Common.NoCoins and Common.run_rerun, whose exact coin-free recomputation frontier is proved here.",
+        "priority_evidence": "Policy v7 pin LeanVM@b813e679; Rerun.lean and its import chain compared byte-identical to the pinned commit on 2026-12-31."
+      }
+    ],
+    "discovery_basis": "Fresh three-gate search 2026-12-31: research slugs, open+merged+closed PR titles/bodies and code search zero for NoCoins/coin-free/run_rerun."
+  },
+  "attribution": {
+    "wallet": "0xB9ad71895bd22E280C43d15171D4E4A336a45e2b",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected by fresh three-gate search; proved the exact NoCoins coin-free recomputation frontier for pinned Common.NoCoins/run_rerun in Lean 4.36.0, axioms propext, Classical.choice, Quot.sound only."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/common-nocoins-rerun-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/common-nocoins-rerun-exact-frontier.json --lean."
+  },
+  "dependencies": [],
+  "limitations": "Exact classification of coin-free ROM computation and its cache-stable recomputation; no concrete scheme bound and no milestone claimed."
+}

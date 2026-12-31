@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanSPHINCS WOTS+C native mixed-depth four-lane packing with exact public recovery and dispatch count",
+  "claim": "Pinned leanSPHINCS WOTS+C valid encodings issue 64 public suffix hash jobs. Allocate successive jobs to cyclic group residues modulo 16, never reserving the same group twice for a chain. Process groups chronologically, retaining each chain’s exact address and next position. The selected theorem proves that gathering those independent addressed recoveries and the original leaf hash gives the pinned Verification.otsLeaf result, that the reservations total exactly 64, and that the contiguous 64-slot cursor stream has exactly four slots in every group. Native positive differential replay compares 384 honestly signed WOTS instances per snapshot, 39,936 exact endpoint digests (700,416 bytes) in total, plus 18 complete valid signatures. All results equal the native scalar code. No hash reductions or security changes are claimed.",
+  "novelty": "Credited #5865 uses a cyclic three-round balanced capacity schedule in leanXMSS; this work explicitly reuses the cyclic assignment idea, not its result. #1996 proves a sorted fixed-lane layout for leanSPHINCS and #649 discusses synchronous active-depth dispatches. Here mixed-depth groups fill the actual four-input Keccak backend, retaining separate chain addresses and monotonically advancing each chain. In positive native replay, synchronous-wave scalar tails fell from 1,736 to 0 in the pinned 128-bit profile and from 8,388 to 384 in current 160-bit profile. Relative to scalar chain recovery the measured median speedup was 2.97x pinned and 2.72x modern; relative to the same-depth wave implementation 1.15x and 1.13x. Full positive verifier measurements were 1.38x and 1.78x respectively. No prior work’s heap or abstract three-round bound is re-claimed, and no cross-request compaction from the earlier cross-request verifier is used.",
+  "research_direction": "Single-signature leanSPHINCS public WOTS+C recovery, exact SIMD group occupancy and addressed chain semantics",
+  "limitations": "The formal theorem is for the pinned 128-bit profile and a pure deterministic Keccak permutation, not Rust ISA semantics, hardware timing, side channels, or signature security. The 160-bit profile is tested natively at a separate exact upstream commit, not formalized by the pinned theorem. The count is for suffix hash inputs, not full verification permutation/gas cost. The four-lane case uses AVX2 on the tested runner; the example retains existing scalar results and falls back for unsupported widths. Native test code is an independent test-only replay, not a production API change; all cases are honest synthetic signatures and public known answers. Timings are isolated local single-thread sample medians, not contractual performance guarantees.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5865",
+      "relationship": "Credited cyclic three-round capacity for leanXMSS; cyclic assignment adapted, distinct objective of exact hardware groups and leanSPHINCS native latency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1996",
+      "relationship": "Credited fixed sorted SIMD groups and padding counts, not independently scheduled mixed-step full-width native dispatch."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/649",
+      "relationship": "Abstract depth-synchronous active chain dispatch cost; native comparator uses that style, and the mixed-depth schedule removes scalar wave tails."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+      "relationship": "Pinned addressed chainWalk, recoverChain, encode and otsLeaf are the formal reference."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/crates/lean_sphincs/src/wots.rs",
+      "relationship": "Pinned scalar native chain and leaf implementation used in positive replay."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/0ec93dd9bb7bd904f4ee869e609b8425db24bfa5/crates/lean_sphincs/src/wots.rs",
+      "relationship": "Current 160-bit scalar chain_ends comparison; selected theorem covers only the older pinned profile."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5865",
+        "title": "leanXMSS cyclic bounded-capacity recovery",
+        "authors": [
+          "DikaCream and assisted contributors"
+        ],
+        "relationship": "General cyclic reservation principle is reused and tied to native fixed-four-lane dispatch for leanSPHINCS, with timing and full public verifier replay.",
+        "priority_evidence": "Merged #5865 proved three-row capacity 20/20/19 for different pinned scheme."
+      }
+    ],
+    "discovery_basis": "Positive performance inspection of scalar wots_leaf on pinned and current upstream; prior SIMD layout and cyclic reservation searches; no exploit testing."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/sphincs-wots-mixed-depth-packing.json",
+    "reproduce": "Use pnp check on this submission with --lean under the pinned policy. Append each marked PINNED or MODERN WOTS and SCHEME RUST block from the artifact source to the corresponding original crates/lean_sphincs/src/wots.rs and scheme.rs in isolated copies of leanVM b813e6792f81be77b6b6bef8baae539a0426fe48 and 0ec93dd9bb7bd904f4ee869e609b8425db24bfa5. Rust 1.101.0; RUSTFLAGS=\"-C target-cpu=native\" cargo test --locked --release -p lean_sphincs --lib public_recovery_screen::compare_positive_native -- --nocapture --test-threads=1; repeat with whole_positive_screen::full_verify. No real keys or network testing."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7DEDE15F9180b54bd3387cDf47be678d565f6BBd",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "OpenAI",
+      "harness": "Codex",
+      "effort": "high"
+    },
+    "contributions": "Designed native mixed-depth recovery, explicit fixed-four-lane reservation proof, positive differential native replay and timing."
+  }
+}

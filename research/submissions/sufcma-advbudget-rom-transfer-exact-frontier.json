@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Pinned Common.AdvBudget SUF-CMA ROM transfer exact: one-unit slack ceiling sqrt(2^(509-bits)), vacuity dichotomy, transfer to 509 bits (formal)",
+  "claim": "Exact parameter frontier of the pinned Common.AdvBudget ROM-to-statement SUF-CMA transfer (LeanVM@b813e679, Common.SufCma.RomBoundAdv, advHashCalls, requestCalls, stronglyUnforgeable_of_romBoundAdv in formal/common/Common/AdvBudget.lean) in Lean 4.36.0. (1) One-unit slack loss is exact: for bits at most 509, every q, slack and game cost Q, (q+slack)/2^bits + Q^2/2^509 is at most (q+slack+1)*2^-bits if and only if Q^2 is at most 2^(509-bits); the largest such Q is exactly sqrt(2^(509-bits)), attained, and sqrt+1 always fails, at every q and slack. (2) The ROM bound is vacuous exactly at slack at least 2^bits: RomBoundAdv holds for every Unit scheme at bits, slack, maxRequests if and only if 2^bits is at most slack, sharp by an always-winning scheme and a zero-query adversary. (3) Generalized transfer with no 128-bit cap: a hash-query scheme with RomBoundAdv at bits at most 509 and keygen, signer and verifier permutation-call bounds K, s, V is strongly unforgeable over the permutation at slack+1 whenever every adversary query count q either makes the bound vacuous (2^bits at most q+slack+1) or satisfies (K+q+s*maxRequests+V)^2 at most 2^(509-bits). Normative basis: the pinned module header, which charges the adversary only for its own permutation calls and moves the ROM bound (q+slack)/2^bits to the statement model at slack+1; upstream proves this only under bits at most 128 and K+maxRequests*s+V at most 2^128, and does not state the exact one-unit threshold, its sqrt maximum, the vacuity dichotomy, or the generalized transfer.",
+  "novelty": "Uncovered Common.AdvBudget direction, by fresh three-gate search 2026-12-30 (see gates record): research submission slugs and open, merged and closed PR titles and bodies contain no RomBoundAdv, AdvBudget, advHashCalls, requestCalls, stronglyUnforgeable_of_romBoundAdv or add_sq_le_succ item, and code and PR search for those names is zero. The closest prior, open #5872, classifies the parameter scope of the statement predicate StronglyUnforgeable itself (monotonicity and sharp slack vacuity in the permutation model); it does not mention RomBoundAdv, the ROM experiment, the indifferentiability term Q^2/2^509, or the transfer, and proves no cost ceiling. In-judging transport (#5906) moves games through answer maps; emulated-tensor, queried-points, sum-handler and uniform-select are quantum, rewinding and handler forms. The new content is the exact ceiling on total game permutation calls for a one-unit slack loss, Q at most sqrt(2^(509-bits)) with both sides attained and failing, the matching vacuity dichotomy for the ROM predicate, and the transfer at bits up to 509 under the exact vacuous-or-below-ceiling condition, strictly relaxing the upstream 128-bit and 2^128-cost caps.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/common/Common/AdvBudget.lean",
+      "relationship": "Pinned upstream module: RomBoundAdv, advHashCalls, requestCalls, forgeryGame_cost, add_sq_le_succ and stronglyUnforgeable_of_romBoundAdv under bits at most 128 and K+maxRequests*s+V at most 2^128. It does not state the exact one-unit threshold Q^2 at most 2^(509-bits), its sqrt maximum, the RomBoundAdv vacuity dichotomy, or the generalized transfer, which are proved here."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #5872, StronglyUnforgeable parameter scope exact",
+      "relationship": "Classifies monotonicity and sharp slack vacuity of the statement predicate StronglyUnforgeable in the permutation model. Different predicate and model: no RomBoundAdv, no ROM experiment, no indifferentiability cost term and no transfer ceiling."
+    },
+    {
+      "reference": "post-quantum-signatures in-judging sufcma-transport-game-log-cost-exact-frontier (#5906) and credited SUF-CMA winning-domain and lifetime cards",
+      "relationship": "Game transport through answer and forgery maps, and concrete-scheme winning-condition classifications. None states the AdvBudget ROM bound frontier or the exact game-cost ceiling for one-unit slack loss."
+    }
+  ],
+  "research_direction": "Exact parameter frontier of the AdvBudget ROM-to-statement SUF-CMA transfer: one-unit slack cost ceiling, vacuity dichotomy, generalized transfer",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/common/Common/AdvBudget.lean",
+        "title": "LeanVM Common.AdvBudget (pinned)",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Pinned anchor module supplying Common.SufCma.RomBoundAdv, advHashCalls, requestCalls and stronglyUnforgeable_of_romBoundAdv, whose exact parameter frontier is proved here.",
+        "priority_evidence": "Policy v7 pin LeanVM@b813e679; AdvBudget.lean and its import chain compared byte-identical to the pinned commit on 2026-12-30."
+      }
+    ],
+    "discovery_basis": "Fresh three-gate search 2026-12-30: research slugs, open+merged+closed PR titles/bodies and code search zero for RomBoundAdv/AdvBudget/advHashCalls/stronglyUnforgeable_of_romBoundAdv."
+  },
+  "attribution": {
+    "wallet": "0xB9ad71895bd22E280C43d15171D4E4A336a45e2b",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected by fresh three-gate search; proved the exact AdvBudget ROM transfer frontier for pinned Common.SufCma.RomBoundAdv in Lean 4.36.0, axioms propext, Classical.choice, Quot.sound only."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/sufcma-advbudget-rom-transfer-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/sufcma-advbudget-rom-transfer-exact-frontier.json --lean."
+  },
+  "dependencies": [],
+  "limitations": "Exact ceiling for the one-unit slack loss in the AdvBudget transfer route and the vacuity dichotomy for Unit schemes; no concrete scheme bound and no milestone claimed."
+}

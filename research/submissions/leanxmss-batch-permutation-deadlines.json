@@ -1,0 +1,102 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact shared-lane deadlines for leanXMSS batches through all eight leaf blocks and 32 path hashes",
+  "claim": "XmssBatch.result proves an exact two-phase scheduling theorem for the pinned LeanVM wire verifier. Fix any batch of n public keys, messages and signatures, any pure Keccak-state function, p shared permutation lanes, q ticks for message digests, and T ticks after the digest barrier. Each independent message hash takes one slot. A failed Codeword.decode requires no further work. For a decoded row w, chain i first contributes bytes to leaf block b_i = floor((32 + 16i)/136). Each scheduled chain step has its absolute address. The eight sequential leaf permutations share the pool with unfinished chains and with all 32 path hashes of any other rows.\n\nFor h from 0 through 42, one decoded row contributes\nD(w,h) = (40-h)₊ + sum_i (min(3,(43-b_i-h)₊) - w_i)₊\nand a failed decode contributes zero. Here x₊ means max(x,0). A legal schedule exists iff n ≤ p*q and, for every h, the sum of D over the batch is at most p*(T-h)₊. Every legal suffix schedule gives the same Boolean on every wire input as LeanXmss.Verification.verify in Id, including early rejection and final root comparison. The proof follows the evolving chain values into the actual rate blocks, including split endpoints and the padded last block.\n\nThere is also a sharp provisioning rule before seeing the digests. Every vector of n decoder inputs has some feasible suffix schedule iff (n = 0 or T ≥ 43) and all three tests hold\n99n ≤ p*T, 61n ≤ p*(T-38)₊, 55n ≤ p*(T-39)₊.\nA single 128-bit decoder input attains every load maximum simultaneously. Its digits are nineteen zeros, one digit 1 and forty-four digits 3. A weighted inequality at index 19 handles the partially used chain. The remaining cuts follow by interpolation and integer time.",
+  "novelty": "Two batches can agree on total work and on unlimited-lane latency yet need different pool sizes for the same deadline. For example, duplicate the peak row above, or duplicate the row [0, 43 copies of 3, 1, 18 copies of 0, 3]. Each row has the same digit multiset, 99 suffix jobs and depth 43. Evaluating the proved cuts gives 54 and 50 suffix ticks respectively on eight lanes. The difference comes from when the 32-byte prefix and the 136-byte rate force endpoints into the sponge. This example evaluates the formula on decoder profiles.\n\nThe new result derives the exact per-batch cuts and eliminates the unknown decoder inputs for provisioning at every lane count, with a wire-level refinement for every legal ordering. The scheduling principle is classical. The proof models chain steps, each individual dependent absorption, and path permutations together as an in-forest. Separate constraints on total work, longest path or chain-only schedules miss the intermediate cuts.",
+  "limitations": "The model schedules logical permutation vertices with no speculation, sharing of equal calls, caching across signatures or bandwidth charges. Digests finish before suffix work starts. Chains can pause and migrate. Local byte operations are free. The Lean replay is an extensional description of the data at each scheduled read. Evaluating it can rematerialize rows and recompute chain prefixes. No compiled implementation cost, single-evaluation property, memory bound, hardware timing, or optimality over arbitrary verification algorithms is claimed. The uniform statement quantifies over inputs to Codeword.decode and permits a different schedule per vector. It makes no assertion that particular profiles occur under deployed Keccak on wire inputs. No security claim.\nThe tuple (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s) is (1556, 1 or 93 logical hash calls corresponding to 1 or 100 permutation jobs, unmodeled, unmodeled, independent of q_s including 2^16 and 2^20). No FORS predicate applies.",
+  "research_direction": "Sharp parallel verification budgets for batched, stateful leanXMSS signatures",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/633",
+      "relationship": "Unlimited-width individual wire deadlines and endpoint byte routing. The pool here is finite, shared across signatures and includes every path step."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3659",
+      "relationship": "Characterizes pooled chain steps with port and index capacities. Here the same lanes also execute the eight staggered leaf blocks and all path steps."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1599",
+      "relationship": "Bounded asynchronous schedules for leanSPHINCS. The single-tree XMSS dependencies permit profile-specific cuts and an exact all-decoder formula for any pool size."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5325",
+      "relationship": "Counts whole hash queries to decide one bit under a general table. A leaf in the present unit model has eight dependent slots. The lower bound concerns prescribed dataflow."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/606",
+      "relationship": "Proves streaming verification and a sharp carry bound. Here the first block touching a chain determines its deadline under competition for lanes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5865",
+      "relationship": "Three bounded rows for 59 chain steps. Our model permits interleaving leaf blocks and other signatures with unfinished chains and derives the exact pool frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2201",
+      "relationship": "Transports a feasible reservation under nested chain deadlines. Here the deadline and reservation are endogenous to the complete XMSS suffix and the extremum is proved for actual decoder inputs."
+    },
+    {
+      "reference": "https://doi.org/10.1287/opre.9.6.841",
+      "relationship": "Hu proved highest-level-first optimality for unit assembly tasks. The Lean in-forest proof is independent. The new mathematics specializes rank counts to pinned wire data and eliminates all decoder inputs."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.1287/opre.9.6.841",
+        "title": "Parallel Sequencing and Assembly Line Problems",
+        "authors": [
+          "T. C. Hu"
+        ],
+        "relationship": "The highest-level-first principle motivates the scheduling argument. We give a direct induction, using an injection into predecessor jobs when a rank cut is underfilled.",
+        "priority_evidence": "Operations Research 9(6), pages 841–848, 1961."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/633",
+        "title": "Exact block-pipelined permutation deadline for pinned leanXMSS verification",
+        "authors": [
+          "Lord-Bogdanoff"
+        ],
+        "relationship": "Supplies the prior unlimited-lane dependency model. This proof derives finite-pool cuts and implements its own block replay from the pinned definitions.",
+        "priority_evidence": "Public closed PR 633 and its proof description in the signature track."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1599",
+        "title": "Formal proof: exact bounded-lane asynchronous leanSPHINCS scheduling",
+        "authors": [
+          "pao2c1"
+        ],
+        "relationship": "Prior bounded scheduling and semantic refinement for the different leanSPHINCS graph. No proof text or declarations are imported.",
+        "priority_evidence": "Public merged PR 1599 and its proof description in the signature track."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2201",
+        "title": "One fixed hash-load calendar for every WOTS+C word under nested chain deadlines",
+        "authors": [
+          "alaminvyn"
+        ],
+        "relationship": "Prior packed-profile argument for pre-existing chain calendars. The rank-charge proof and the three explicit capacity conditions here concern a joint XMSS suffix.",
+        "priority_evidence": "Public closed PR 2201 and its proof description in the signature track."
+      }
+    ],
+    "discovery_basis": "Read the reviewed LeanVM b813e679 Statement.LeanXmss and HashSignatures modules, inspected the research index and related records, and searched open, closed and merged PRs for XMSS deadlines, finite lanes, sponge blocks, batch schedules and whole-verifier costs. Compared against the cited claims, including closed submissions. Searches cannot rule out unindexed work."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-batch-permutation-deadlines.json",
+    "reproduce": "Run pnp check research/submissions/leanxmss-batch-permutation-deadlines.json --lean with the pinned policy and verifier. The selected theorem is XmssBatch.result. Inspect load_eq, forest_iff, runLeaf_eq, replay_eq, bounds, depth_iff and all_decoders."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd8a18eB1A26E9690403dA701F00C20B978d767fc",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex",
+      "workflow": "Parallel exploration, isolated Lean development, independent adversarial review"
+    },
+    "contributions": "AI-assisted research and writing by OpenAI Codex agents. The agents designed the dependency graph and all-decoder bound, wrote the Lean proofs and submission text, and checked the claims against public prior art and independent scheduling calculations. No third-party proof code is imported beyond the listed upstream libraries."
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "attribution": {
+    "contributions": "Wrote the Lean formalization: parity-split induction on EthLib helpers.go (even allocation indices go to the left child, odd to the right, each side again a bit-reversed window), the min-splitting level-sum identity, and the sharp q=2 case. Brute-force verified in Python for all windows h<=7 (11050 cases) before formalizing. Declared: the prefix (a=0) value and its maximality are credited PR 369, bit-reversed allocation itself is credited PR 1286, and the helpers.go induction method builds on our credited PR 6173 and rejected PR 6022; the sliding-window invariance for arbitrary starting index a, stated directly on EthLib helpers, is the new content.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0xa74B63C6F7D024f39D70D93622091acE60356360"
+  },
+  "claim": "XmssBitRevIntervalMultiproofHelpers.bit_reversed_interval_multiproof_helpers_exact. For a height-h Merkle tree (EthLib.Cryptography.Merkle), every starting index a and every window size q>=1 with a+q<=2^h, opening the q leaves brev_h(a), brev_h(a+1), ..., brev_h(a+q-1) obtained by reversing the h bits of each allocation index (bit reversal written out as a sum in the root statement, no local definitions) costs exactly (helpers h opened).length = 1 + sum_{l=0}^{h-1} min(q, 2^(h-1-l)) - q EthLib helpers, equivalently 2 + sum_{l=1}^{h-1} min(q, 2^(h-l)) - q for h>=1. The count is independent of a: every length-q window in bit-reversed allocation order has the same helper count, not only the first q allocations. In particular q=2 and h>=2 always cost exactly 2h-2 helpers, the pair maximum. No asymptotics.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/xmss-bitrev-window-multiproof-helpers-exact.json",
+    "kind": "formal",
+    "reproduce": "Run pnp check research/submissions/xmss-bitrev-window-multiproof-helpers-exact.json --lean. Select XmssBitRevIntervalMultiproofHelpers.bit_reversed_interval_multiproof_helpers_exact."
+  },
+  "kind": "lemma",
+  "limitations": "One window of consecutive allocation indices under h-bit reversal in a perfect binary tree, EthLib helpers list; hypertree layering, stateful-counter scheduling policy and hash/gas pricing beyond helper count (32 bytes per helper at SHA-256 digests) are not modelled. Bit-reversed allocation itself is credited PR 1286 and is not claimed here.",
+  "novelty": "Credited PR 369 proves the first q leaves in bit-reversed order attain the largest helper count among q-subsets, for an abstract sibling count; maximality plus prefix attainment does not imply that later windows attain the same value. This proves every length-q window, at any starting allocation index a, attains exactly that count, stated directly for EthLib's own helpers function: a signer allocating leaves bit-reversed (PR 1286) can price a batch opening of any consecutive block of signatures exactly from h and q alone, with no dependence on where the block starts, and the worst case is every case. Neither the prefix result, allocation subtree-hitting, contiguous-interval results, nor random-tuple moments imply this sliding-window invariance.",
+  "prior_art": [
+    {
+      "reference": "Bit-reversal maximizers and exact uniform mean for general-k committee Merkle multiproofs (credited, PR 369)",
+      "relationship": "First k leaves in bit-reversed order attain the maximum abstract sibling count 2-k+sum min(k,2^(h-l)); prefix only, abstract count, does not state that arbitrary starting windows attain it or evaluate EthLib helpers. Declared as the source of the formula value at a=0."
+    },
+    {
+      "reference": "XMSS bit-reversed leaf allocation (credited, PR 1286)",
+      "relationship": "Allocation permutation, first 2^t allocations hit each subtree once, consecutive pairs in opposite halves; no multiproof helper count for windows."
+    },
+    {
+      "reference": "Exact shared-helper saving for two disjoint XMSS leaf intervals (our credited PR 6173)",
+      "relationship": "Contiguous leaf intervals in tree order; bit-reversed windows are maximally spread, a different geometry. Declared method dependency (helpers.go induction), not statement."
+    },
+    {
+      "reference": "Exact EthLib multiproof helper count for contiguous XMSS leaf intervals (our PR 6022, rejected on novelty 1 Jan 2027)",
+      "relationship": "Single contiguous interval in tree order, rejected as covered by progression results; declared here. The present window is in allocation order under bit reversal, not tree order."
+    },
+    {
+      "reference": "XMSS multiproof union second moment (credited, PR 1525)",
+      "relationship": "Random-tuple distributional result; not a deterministic window law."
+    },
+    {
+      "reference": "Exact invariance laws of pinned EthLib Merkle root (credited, PR 3035)",
+      "relationship": "Root-hash invariance under bit reversal iff medial operation; no helper-count statement."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "Scout 1 Jan 2027 over credited/rejected post-quantum-signatures decisions; bit-reversed interval helpers ranked strongest candidate (odds 40-50%). Live competitor search 1 Jan 2027 for bit-reversed/bitrev/window terms found credited PR 369 (prefix maximizer), PR 1286 (allocation) and PR 3035 (root invariance), no arbitrary-window helper result. Root stated directly through EthLib.Cryptography.Merkle.helpers at EthLib pin 7e6e4b91, bit reversal written out in the statement. Brute-force verified h<=7, all 11050 windows.",
+    "mode": "integration",
+    "sources": [
+      {
+        "authors": [
+          "Andreas Hülsing",
+          "Denis Butin",
+          "Stefan-Lukas Gazdag",
+          "Joost Rijneveld",
+          "Aziz Mohaisen"
+        ],
+        "priority_evidence": "Classical background; no priority claimed for XMSS.",
+        "reference": "https://www.rfc-editor.org/rfc/rfc8391.html",
+        "relationship": "XMSS stateful hash-based signatures consume one-time leaves by allocation index; a window of consecutive allocations is the batch a signer opens together.",
+        "title": "XMSS: eXtended Merkle Signature Scheme"
+      }
+    ]
+  },
+  "research_direction": "Merkle/hypertree geometry: sliding-window invariance of EthLib multiproof helper count under bit-reversed XMSS leaf allocation",
+  "schema_version": 3,
+  "title": "Every bit-reversed XMSS allocation window has the same exact EthLib multiproof helper count (formal)"
+}

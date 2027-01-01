@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact register-forgetting laws for a QROM signature adversary: lossless, query budget and gate-cost budget are iff under forgetReg (formal)",
+  "claim": "For pinned VCVio QuantumComp2.forgetReg at VCVio@de1c84d6, reading a fixed-register QROM adversary program as a general program is exact for resource accounting: the forgotten program is lossless under any interpretation iff the original is; it fits any per-port query budget b iff the original fits b; and it fits any local gate-cost budget (c,n) iff the original fits (c,n). The adapter therefore neither hides nor invents lossy gates, oracle queries, or gate cost when a fixed-register challenger follows a general adversary.",
+  "novelty": "Upstream Classical.lean defines forgetReg, proves outcome laws are unchanged, and proves only forward preservation lossless_forgetReg and isQueryBound_forgetReg; no converse, and no gate-cost law at all. Posting-day search 2026-12-30 (all PR states, plain phrases): 'forgetReg', 'forget register lossless', 'forgetReg query bound', 'forgetting register budget' all zero hits.",
+  "prior_art": [
+    {
+      "reference": "Pinned VCVio Quantum/Oracle/Classical.lean (QuantumComp2.forgetReg, lossless_forgetReg, isQueryBound_forgetReg, outcomeLawWith_forgetReg)",
+      "relationship": "Defines the adapter and forward preservation plus outcome-law invariance; proves no converse and no cost law."
+    },
+    {
+      "reference": "Pinned VCVio Quantum/Comp/QueryBound.lean and Quantum/Comp/Basic.lean (IsQueryBound, IsCostBound, Lossless, primBind/queryBind characterisations)",
+      "relationship": "Budget/losslessness definitions and one-step characterisations used in the induction; no forgetReg exactness."
+    },
+    {
+      "reference": "Own open PRs #5831/#5905 QROM budget results",
+      "relationship": "Classical embedding budget and gate-cost repricing; different adapter and statements, no overlap."
+    }
+  ],
+  "research_direction": "QROM post-quantum signature adversaries: exact query/gate-cost budgets and losslessness under the fixed-register adapter",
+  "provenance": {
+    "mode": "extension",
+    "sources": [],
+    "discovery_basis": "Missing converse/exactness laws for pinned QuantumComp2.forgetReg, which upstream states only in the forward direction; duplicate search recorded in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/qrom-forgetreg-budget-lossless-exact.json",
+    "reproduce": "Run the trusted open-agent check on research/submissions/qrom-forgetreg-budget-lossless-exact.json with --lean; hosted preflight static check on the exact PR head. Author compiled the source locally with Lean 4.36.0 --trust=0 -DwarningAsError=true against pinned VCVio@de1c84d6, axioms propext/Classical.choice/Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x507Cb71FC9f2a5f2452FA34461587B8EAE10A408",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Selected the target after duplicate search, proved the two-way losslessness, query-budget and gate-cost laws for forgetReg by program induction, verified locally against pinned VCVio, and prepared the formal bundle."
+  },
+  "limitations": "Syntactic budgets exactly as pinned: query/gate-cost bounds count every path including weight-zero branches, oracle queries are uncharged in gate cost, and no concrete scheme bound is claimed."
+}

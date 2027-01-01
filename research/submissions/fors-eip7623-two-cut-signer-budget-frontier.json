@@ -1,0 +1,76 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Two inequalities certify the exact FORS tree-count interval and minimum EIP-7623 gas under simultaneous signer budgets",
+  "claim": "Contribution.result fixes B positive FORS index bits. A profile is a list of k positive tree heights summing to B. Put S = sum of 2^h over the list. Impose any countable family of signer constraints a_i S + p_i k <= u_i + v_i k with natural coefficients. Assume one feasible profile. The feasible counts form an integer interval [l,r]. For 1 <= k <= B membership is equivalent to satisfying just two inequalities from the family\n\na_i 2^q B + (a_i 2^q + p_i) k <= u_i + (a_i q 2^q + v_i) k.\n\nThe two index pairs (i,q) work simultaneously for every k. At every feasible count write B = kQ + R with R < k. Taking k-R heights Q and R heights Q+1 realizes every constraint at once.\n\nFor 18-byte FORS words charged as nonzero, let T = tokens + 72(B+k), E = fixed + price times (B+k+floor(18k/RATE_256)+1). The latter counts one leaf and the path per tree plus the padded root hash, with EthLib's Keccak rate. Gas is 21000 + max(10T,4T+E). The balanced witness at l realizes the minimum. Exactly the feasible profiles of length l attain it. Adding d trees to l costs at least min(720d,288d + price times (d+floor(18d/RATE_256))) extra gas, even across branch changes.",
+  "novelty": "The variable tree count is eliminated by two supporting inequalities. For every q, the discrete exponential admits the bound 2^q(h+1) <= 2^h + q 2^q. At Q the summed bound is exact on the displayed witness. Consequently every budget becomes an intersection of affine half-lines in k. A cut violated one step outside either endpoint rules out that entire side by monotonicity. At a domain boundary an arbitrary valid cut suffices. This gives a certificate even when increasing k relieves one resource and exhausts another.\n\nExample with B=240, 3S-k <= 50000 and S+1000k <= 42560. The first budget at q=9 gives 368640 <= 50000+12289k. The second at q=6 gives 15360+680k <= 42560. They force 26 through 40 trees. At 26, twenty heights 9 and six heights 10 give S=16384. At 40 all heights are 6. With tokens=0, fixed=1500 and price=420 the minimum is 212520 gas. The calldata floor binds at 30 trees and execution binds at 31. These are illustrative resource prices.",
+  "prior_art": [
+    {
+      "reference": "Track entry hypertree-balanced-leaf-cost",
+      "relationship": "Establishes the balanced exponential minimum for a fixed count. The contribution here projects simultaneous constraints onto a variable count and certifies the full gas-optimal set."
+    },
+    {
+      "reference": "Track entry fors-height-profile-extremum",
+      "relationship": "Optimizes an occupancy expression for fixed total height and count. This proof concerns resource feasibility over different counts."
+    },
+    {
+      "reference": "Track entry forsc-fixed-shape-height-assignment",
+      "relationship": "Uses local height transfers for a prescribed hypertree shape. Here two global cuts certify every feasible FORS count."
+    },
+    {
+      "reference": "Track entry hardware-wallet-envelope-fors-profiles",
+      "relationship": "Gives specific complete profiles with signer and gas limits. This theorem solves the mixed-height FORS resource subproblem parametrically."
+    }
+  ],
+  "research_direction": "Challenge III-C mixed-height FORS parameter selection under EIP-7623 and signer resource limits",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-7623",
+        "title": "EIP-7623 Increase calldata cost",
+        "authors": [
+          "EIP-7623 authors"
+        ],
+        "relationship": "Defines token weights and both non-creation transaction gas branches.",
+        "priority_evidence": "Public specification predates this parameter optimization."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Hash/Keccak.lean#L428-L433",
+        "title": "EthLib Keccak rate",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "RATE_256 sets the root compression block count and the block increment bound.",
+        "priority_evidence": "Pinned upstream definition in Policy v7."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/LeanSphincs/Permutations.lean",
+        "title": "EthLib leanSPHINCS verification permutation count",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Supplies the 18-byte FORS word and root compression accounting used for the mixed-height generalization.",
+        "priority_evidence": "Pinned source counts 24 leaves, 240 path nodes and four root permutations."
+      }
+    ],
+    "discovery_basis": "Compared the research checkout and remote-tracking tree, open PR titles and six live or staged results. Balanced heights and supporting lines are standard. The proposed incremental result is the pair of simultaneous count certificates with realizing profiles and the rate-sensitive transaction bound."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fors-eip7623-two-cut-signer-budget-frontier.json",
+    "reproduce": "Run pnp check research/submissions/fors-eip7623-two-cut-signer-budget-frontier.json --lean under Policy v7. Select Contribution.result. For the numerical illustration enumerate k from 1 through 240 with S=(k+B mod k) times 2^floor(B/k)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xFb5f4cbA651E91BA0C856a12E2692fb1BD290Fa2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Derived the count certificates and gas bound, wrote the Lean proof, checked finite examples and ran remote kernel verification."
+  },
+  "limitations": "Resource optimization for the disclosed FORS trees with fixed total index width. The nonzero-byte convention models worst-case calldata charging. Execution prices are inputs. The witness realizes a height profile. No cryptographic security, signature validity, standardized parameter admissibility or deployed gas measurement follows. Fixed index width alone does not preserve occupancy security. Additional scheme constraints can remove profiles from the interval. This does not establish the global Challenge III-C record."
+}

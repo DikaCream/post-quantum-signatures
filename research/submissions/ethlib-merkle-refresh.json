@@ -1,0 +1,97 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Refresh a fixed EthLib Merkle authentication proof with an exact count of changed hash inputs",
+  "claim": "For fixed openings and slot lists, compile the base values into a reusable cache. MerkleDelta.result proves that both its base answer and every independent refresh agree with pinned EthLib Merkle.verify, including failure. The theorem allows arbitrary position-dependent pure hashes, decidable digest equality, repeated slots, repeated positions, internal openings and unequal list lengths. On success, the cold count equals native verification with unit cost per parent. A second native verification computes both assignments at every visited parent and counts those whose ordered child values differ. Its tally equals the refresh cost exactly. Let M(i) count changed paired records of level at most i, including helpers. With leaves at level zero and root at h, the refresh cost is at most the sum over 0 ≤ i < h of min(2^(h−1−i), M(i)). It never exceeds the cold count, itself strictly below the number of paired records. If the root changes and every changed record lies at level at most d, the refresh uses at least h−d hashes. Exactly one changed record at level d that changes the root therefore costs exactly h−d.",
+  "novelty": "A hash-based signature authentication proof can keep the same Merkle geometry while its payload changes, as when rechecking a fixed batch of opened one-time keys and helper digests. The cache stores each old parent result and a closure over the two child caches. It invokes the parent hash only when the ordered child results differ from their cached values. This allows propagation to stop below the root and makes higher-level helper changes irrelevant to work below them. One generic simulation connects four native verifier runs to the same cache, including an independent paired replay that recomputes both trees. The quantitative proof splits changed occurrences at every level of the actual partition and bounds the resulting sums by both tree width and eligible change count. For example, changing a single level-24 helper in a height-32 authentication proof costs exactly eight hashes if the root changes. This is a fixed-shape refresh theorem for Merkle authentication in hash-based signatures.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1949",
+      "relationship": "Closest fixed-shape result. It compiles a stack tape and reproduces all hash effects for each assignment. This result retains base values, skips unchanged parents under a pure hash and proves exact saved work by a native paired replay."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3239",
+      "relationship": "Edits selected leaves of a complete native Built tree and preserves its full reconstruction. Here the cached object comes from arbitrary multiproof slots, including internal helpers, and the bounds measure reuse across assignments."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2157",
+      "relationship": "Counts cold verifier hashes for well-formed antichains. The new theorem covers changed inputs across two successful runs on the same shape, including shadowing and truncation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3087",
+      "relationship": "Characterizes individual inputs appearing in one native recording trace. The present cache avoids reevaluating unchanged parents and counts changed child pairs across two assignments."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3079",
+      "relationship": "Updates helper plans when an opening arrives. Our opening list stays fixed while digest assignments change."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3701",
+      "relationship": "Finds one shared prefix update to realize several target tables. We keep record order fixed and bound fresh hashes for any replacement environment."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2662",
+      "relationship": "Uses the same native helper geometry for grouped PORS and FORS openings. The new result concerns rechecking values on such fixed geometries."
+    }
+  ],
+  "research_direction": "Proof-friendly verification schedules and Merkle geometry for hash-based signature authentication, including shared-path multiproofs.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1949",
+        "title": "Compile pinned EthLib Merkle multiproofs once: effect-preserving stack execution and a linear tape bound",
+        "authors": [
+          "kirilaa"
+        ],
+        "relationship": "The slot-label and environment formulation follows this precedent. The reusable closures, paired tally and quantitative proofs were developed independently. No tape code or lemmas are imported.",
+        "priority_evidence": "Credited pr-1949-24200e599083-90730af09405."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3239",
+        "title": "Batched leaf edits preserve the native EthLib tree",
+        "authors": [
+          "alaminvyn"
+        ],
+        "relationship": "Earlier cache-preserving edit result for complete trees. It motivates the comparison with fresh native reconstruction. No edits or Built representation are used here.",
+        "priority_evidence": "Credited pr-3239-3b0b2beb9c86-f3906ae2df91."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Merkle/Multiproof.lean#L69-L112",
+        "title": "Pinned EthLib Merkle helpers, rebuild.go and verify",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The compiler follows the native first lookup, early failure and partition order. All four reference folds call the imported native verifier.",
+        "priority_evidence": "Pinned EthLib 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2662",
+        "title": "G-group PORS-to-FORS forest interpolation law and pinned EthLib Merkle helpers Octopus conservation",
+        "authors": [
+          "Amarudinn"
+        ],
+        "relationship": "The signature interpretation of grouped multiproof openings uses this precedent. No combinatorial law from this proof is invoked.",
+        "priority_evidence": "Credited pr-2662-3fa8d702b819-1ec318afc5cb."
+      }
+    ],
+    "discovery_basis": "Reviewed signatures bricks and open PR titles, the research branch submissions and the pinned native source for Merkle.verify, multiproof, rebuild.go, cache, patch, incremental, recomputation, refresh, tape, helper, trace and edits. Inspected #1949 and #3239 code and compared #2157, #3087, #3079, #3701, #2662 and open #6233 on list scan work. This bounded search found no equivalent paired tally and level-sensitive refresh theorem. No global priority claim."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-merkle-refresh.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-merkle-refresh.json --lean with the pinned post-quantum-signatures Policy v7 environment on Lean 4.36.0. Check MerkleDelta.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x64Fd8122a56C09a6219C515d9261817D31E97Dd6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Used Codex to design and prove the reusable cache, generic observation argument, exact paired native tally, size and level bounds, and sharp single-change result. The pinned verifier and prior slot-label and edit formulations are credited. Independent local checks also exercise the merge on a pinned leanXMSS authentication path."
+  },
+  "limitations": "The shape, base assignment and pure hash are fixed. Refreshes use that same base. Counts measure parent hash invocations for successful reconstruction, excluding slot reads, equality comparisons, cache construction, heap and traversal costs. A refresh can still visit the entire effective proof. Malformed shapes preserve the native optional answer, with no cost bound on a failed run. The paired replay is a reference tally. The level bound can overcount masked records. The exported theorem addresses Merkle authentication only and makes no claim about accepting a signature, changing policy, security, measured speed or gas."
+}

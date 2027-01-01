@@ -1,0 +1,93 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Parallel leanXMSS signing trials with exact stopping certificates and a sharp cost for out-of-order batches",
+  "claim": "Partition n trial offsets into any ordered list of batches whose flattening permutes 0 through n−1. Workers test the native leanXMSS messageDigest and Codeword.decode predicate, then synchronize after each batch. For any set of reported offsets, a stop is certified exactly when all Boolean completions of the unseen replies agree on the first valid offset or exhaustion. At a certified stop, the returned randomizer and every chain opening, or failure, agree with pinned otsSignFrom for any pure permutation callback, starting counter, base and signing inputs. Charging each issued probe once gives a deterministic work profile W(t) for first success at offset t, with W(n) for exhaustion. Replacing each batch by the next consecutive offsets preserves every width and never increases W(t) for any t. Let A be the sum of W(t) for 0 ≤ t < n. For each batch write b for its width, p for the number of previous probes and d for the first missing offset before this batch, capped at n. Then 2A = n² + Σ b² + 2Σ b(p−d). With k batches, 2A + kq(q+1) ≥ n² + (2q+1)n for every natural q. Equality holds exactly when all widths are q or q+1 and every nonempty batch begins after a complete initial interval. For k positive and q = floor(n/k), the bound is attained by an explicit consecutive schedule. Empty batches are allowed.",
+  "novelty": "An early successful reply can still be blocked by missing smaller offsets. The first gap determines when any reply set suffices, and it prices this delay exactly. At a barrier, a batch of b probes contributes b(n−d) across the first-success offsets. Separating the contribution of its width from the unfinished earlier interval yields the exact excess b(p−d). For n=4, batches [0,2] and [1,3] have work profile [2,4,4,4]. Consecutive batches of the same widths give [2,2,4,4]. The area drops by two probes. The proof combines pointwise improvement for arbitrary out-of-order partitions, a complete characterization of the best unweighted profiles and equality of the native one-time signature outputs. It needs no distribution on the hash outputs.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/912",
+      "relationship": "Closest batching result. A Bellman optimizer chooses ordered batch widths for expected FORS+C work with independent uniform labels. Here the inputs are arbitrary permutations of leanXMSS trials and we measure the exact effect of missing earlier offsets, prove pointwise dominance and characterize equality for a distribution-free sum."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3099",
+      "relationship": "Establishes serial first-hit behavior of native otsSignFrom. This proof uses its one-step unfolding technique and adds partial reply certificates, out-of-order scheduling and the sharp profile law."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1189",
+      "relationship": "Classifies the serial retry lifecycle and contiguous splitting for leanXMSS and leanSPHINCS. Arbitrary reply sets need not cover a prefix, even after several completed batches."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1116",
+      "relationship": "Relates a transcription of Rust least_trial and signing to the native signer. We quantify over all offset partitions, without a source-conformance claim."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5013",
+      "relationship": "Balances leanSPHINCS lane sizes under a truncated expected-rounds objective. The bounds here count issued probes before ordered commitment and distinguish schedules of equal widths."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5709",
+      "relationship": "Bounds native retries under query budgets for a lazy permutation. The result here measures batched deterministic work on a fixed pure callback."
+    }
+  ],
+  "research_direction": "Work-efficient parallel retry schedules for the pinned leanXMSS WOTS+C signer, preserving its deterministic least-trial rule and complete opening.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3099",
+        "title": "Pinned leanXMSS otsSignFrom first-hit frontier: failure iff whole window fails, least hit wins, sharp budget, monotone success (formal)",
+        "authors": [
+          "Renktkt"
+        ],
+        "relationship": "Adapted the delta unfolding technique from step_none and step_some for the pinned recursive signer. The combined step and its induction are local. No earlier artifact is imported.",
+        "priority_evidence": "Credited pr-3099-9be59b806b1c-5bd823a62b6a."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/912",
+        "title": "Exact work minimization for first-accept FORS+C grinding under a parallel-round deadline",
+        "authors": [
+          "mieayam9"
+        ],
+        "relationship": "Prior synchronous batching model for one signer job. The proof here uses a different objective and an offset permutation, with no Bellman recurrence or probability model.",
+        "priority_evidence": "Credited pr-912-fcbdcc7f6a40-510e9243a051."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1189",
+        "title": "Exact signing-retry lifecycle for pinned leanXMSS and leanSPHINCS: least valid trial, failure iff, split law and sharp attempt bound (formal)",
+        "authors": [
+          "Evernode1"
+        ],
+        "relationship": "Prior sequential specification for the native signing loop. The partial completion and schedule theorems are new, with no imported serial result.",
+        "priority_evidence": "Credited pr-1189-7877e201fca6-2e822c7baee9."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean#L346-L368",
+        "title": "Pinned leanXMSS otsSignFrom and otsSign",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Used the imported messageDigest, decode, otsSecrets, chainWalk and sequenceFin to return the native one-time signature at the certified offset.",
+        "priority_evidence": "Pinned leanVM b813e6792f81be77b6b6bef8baae539a0426fe48."
+      }
+    ],
+    "discovery_basis": "Reviewed signatures bricks, current open PR titles, research submissions and the pinned signer for otsSignFrom, least_trial, first hit, retries, randomizer trials, barriers, out-of-order replies, parallel batches, speculative work and lane balancing. Compared #912, #5013, #5709, #1116, #1189 and #3099, including the serial signer proofs. The bounded search found no equivalent deterministic gap-cost identity or attainment theorem. No global priority claim."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-retry-barriers.json",
+    "reproduce": "Run pnp check research/submissions/leanxmss-retry-barriers.json --lean with the pinned post-quantum-signatures Policy v7 environment on Lean 4.36.0. Check TrialBarrier.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x64Fd8122a56C09a6219C515d9261817D31E97Dd6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Used Codex to design the partial-reply criterion, prove the native signer simulation, derive the gap and batch width accounting law, construct optimal consecutive schedules and test examples. Adapted the recursive unfolding technique of #3099 with attribution."
+  },
+  "limitations": "The cost model counts trial probes with synchronous batch barriers, fixed issue order and retained results. It excludes queue management, chain work, wall time, gas and implementation overhead. The area gives each possible success offset unit weight. It is not an expected cost under a random oracle. Failure costs n probes and is treated separately. The stopping criterion ranges over abstract Boolean completions, without asserting each is realizable by a Keccak permutation. The native equality is for the pure Id signer. This is a specification-level scheduling theorem and makes no cryptographic security claim."
+}

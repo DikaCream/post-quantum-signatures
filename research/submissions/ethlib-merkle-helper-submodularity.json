@@ -1,0 +1,49 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "EthLib Merkle: submodular helper storage for arbitrary public leaf batches",
+  "claim": "For any height and two Boolean leaf selectors, the sum of the native EthLib Merkle helper counts of their union and intersection, plus two if both batches are nonempty and disjoint, is at most the sum of their separate helper counts. The proof derives the exact gap as the count of shared occupied internal nodes without a common selected descendant, counting the root twice, then transfers it to native EthLib helpers without additional cryptographic assumptions.",
+  "novelty": "PR #5138 gives the one-leaf increment; #5045 composes honest helper packets; #4304 studies mixed-level antichain savings and local splices. This contribution concerns arbitrary overlapping public selections simultaneously: a native no-self-definition submodular inequality and a quantitative strict two-digest improvement for nonempty disjoint selections. It follows from a stronger exact-gap identity with a recursive count, verified directly against the pinned native helpers.go and sorted helpers, not an unconnected model. Independent synthetic tests checked the identity over 70,808 pairs, exhausting every pair of selections through height three.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5138",
+      "relationship": "Exact increment when a single newly opened leaf is inserted; this theorem states the two-batch overlap inequality."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5045",
+      "relationship": "Direct native packet composition; this work characterizes the storage count."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4304",
+      "relationship": "Mixed-level antichain savings and local helper splice; this statement permits arbitrary overlaps of leaf batches."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Merkle/Multiproof.lean",
+      "relationship": "Pinned native recursive helper and sorted helper definitions."
+    }
+  ],
+  "research_direction": "Positive mathematical resource accounting for Merkle authentication data in hash-based signature batches.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Use occupied-node conservation to derive the gap of two selectors under union and intersection, then establish exact native helper counts by induction on the pinned tree."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-merkle-helper-submodularity.json",
+    "reproduce": "pnp check research/submissions/ethlib-merkle-helper-submodularity.json --lean; the root statement uses native EthLib.Cryptography.Merkle.helpers and no self-defined constants."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7DEDE15F9180b54bd3387cDf47be678d565f6BBd",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "OpenAI",
+      "harness": "Codex",
+      "effort": "high"
+    },
+    "contributions": "Derived the exact occupancy gap and independently formalized the native helper-count refinement and root inequality."
+  },
+  "limitations": "Public leaf selections of one complete binary Merkle tree; this is a helper-count resource law, not a new signature construction, cryptographic security bound, or benchmark. Signature parameter tuple (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s): (N/A, N/A, N/A, N/A, N/A)."
+}

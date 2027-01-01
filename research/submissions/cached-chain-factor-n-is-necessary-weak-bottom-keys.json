@@ -1,0 +1,86 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Cached certificate chains (#678): the factor N is necessary. Over weak bottom keys, N requests and no permutation call forge w.p. >= N/(N+2^k) (formal)",
+  "claim": "Cc.result over the pinned Statement.SufCma (leanEthereum/leanVM@b813e679); dependencies credited #678 and our credited #6121 (credited #578 is in the closure through both). #678's CachedChain.result: a top key of T whose certificates on N <= 2^c bottom keys of B are signed once at key generation and cached in the secret key (cachedScheme T B N certReq certOk; the signer never calls T) is strongly unforgeable with log2 N + 1 bits fewer; its limitations: 'no matching attack is formalized'. Take a top scheme T with a reader mkT and #6121's Correct T mkT (under a key from any seed, a signature s on any request r, read as mkT r s, is accepted with probability 1), certOk accepting every read certificate, any scheme S with a request r0 and a forgery f0 that wins against every transcript whose requests are all r0, and as bottom scheme #6121's W = weak w S (each key flagged with probability 1/(w+1); a flagged key accepts every forgery; the flag is in the public key). (1) Some adversary makes no permutation call and N signing requests (Budget 0 N) and wins #678's game forgeryGame (cachedScheme T W N certReq certOk) with probability at least hit w N = 1 - (w/(w+1))^N: #6121's adv asks every bottom key j to sign r0 and forges (j, pk_j, mkT (certReq j pk_j) c_j, f0) under the first flagged pk_j, with the cached certificate c_j it received. (2) N/(N+w+1) <= hit w N (the arithmetic clause of #6121's Cw.result). (3) With the costs KT, ST of T and KB, SB of S, the chain's key generation makes at most KT + N KB + N ST calls; and for every top scheme with #678's indexed winning condition (idxOf, hwcT), with w + 1 = 2^k and k <= bitsB, T unforgeable up to N signatures and S up to M: #678's exact bound (exact_bounds) for this chain, through #6121's part7, so every adversary with q calls and M requests wins with probability at most (q + N KB + M SB + slT) 2^-bitsT + N ((q + KT + N ST + N KB + M SB) + slB + 2^(bitsB-k)) 2^-bitsB; and #678's CachedChain.result for this chain, strongly unforgeable up to M signatures at min bitsT bitsB - c - 1 bits for N <= 2^c.\nReading (arithmetic): at q = 0 and M = N the term N 2^-k of (3) is attained by (1) and (2) up to the factor 1 + N/2^k <= 2 for N <= 2^k, plus T's and S's terms, so no bound for all schemes of the cached game can drop #678's factor N (log2 N bits). Checked by the official verifier: pass, production_verified, no sorry, axioms propext, Classical.choice, Quot.sound; proof-body use of #678 and #6121; rendered statement 25,892 bytes.",
+  "novelty": "New: the first lower bound in #678's cached-chain game, matching its factor N. #678 (another author) says 'no matching attack is formalized', and our credited #6121, which did this for #578's re-signing chain, lists #678 as 'Not addressed here'. What changes from #6121: the cached signer never calls T, so a run's certificates are the ones drawn at key generation, where bottom keys and certificates are interleaved; the top part of the win is judged on the deduplicated transcript. The proof runs through #678's staged game (gameCC_eq: T's key, then the N bottom keys, then the certificates) and seq_support_fixed (each cached certificate is a possible output of T's signer on key j's request, so correctness applies); the transcript lemma m_run shows every answer carries key j's true key and its cached certificate, and run_wins that every run wins once a bottom key is flagged. Reused by name: #6121's adv, adv_budget, Correct, correct_fix, flags_ge, sum_w and Wk (weak, hit, frac, win, Budget, part7, weak_cost) and Cw.result (clause 2); #678's cachedScheme, gameCC_eq, runCC, postCC, skC, sign_eq, wc_eq, seq_support_fixed, exact_bounds, result, sequenceFin_cost; #578's MultiKey and bpart (through the closure). The weak-key method: #1568 (#532), #5454 (#1129), #5705 (#2961), #5857 (#4575), #6121 (#578). Search 1 Jan 2027 (1,997 merged records, 5,007 index entries of every status, the open pull requests to #6239): no other entry gives a lower bound for #678. Same theorem as our #6185, which was refused before review because it declared #578 without a proof-body use.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/678",
+      "relationship": "Dependency, credited (another author): cachedScheme and CachedChain.exact_bounds, whose factor N this entry shows necessary; gameCC_eq, runCC, postCC, sign_eq, wc_eq and seq_support_fixed enter clause 1, exact_bounds, CachedChain.result and sequenceFin_cost clause 3."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/6121",
+      "relationship": "Dependency, credited (ours): the weak-key scheme, the adversary and its budget, the correctness averaging and the flag law, used unchanged; Cw.result gives clause 2. It showed #578's factor N necessary and named #678 as not addressed."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/578",
+      "relationship": "Credited (another author), in the closure through #678 and #6121 (not a direct dependency): MultiKey (eager, fixedImpl, implW1, hW1_inr, gen1, genKeys, qca lemmas) and bpart are used by name."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1568",
+      "relationship": "Credited (ours): the weak-key scheme, first used for #532's factor N; carried into #6121."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5857",
+      "relationship": "Credited (another author): the same weak-key method for #4575's hierarchical derived keys and #3019's master seed. Different game; not used."
+    },
+    {
+      "reference": "R. Bader, T. Jager, Y. Li, S. Schaege, On the Impossibility of Tight Cryptographic Reductions, EUROCRYPT 2016",
+      "relationship": "Meta-reduction lower bounds for multi-user losses of reductions; this entry instead bounds a statement over all schemes by a concrete scheme. Cited from memory."
+    }
+  ],
+  "research_direction": "Tightness of generic SUF-CMA composition losses in leanVM's random-permutation game: matching attacks for cached certificate chains.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/678",
+        "title": "Cached certificate chains keep SUF-CMA: certificates signed once at key generation cap the top budget at N",
+        "authors": [
+          "track contributor"
+        ],
+        "relationship": "States the bound whose factor N is matched here; its limitations name the missing attack.",
+        "priority_evidence": "Merged and credited on the research branch of the track."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/6121",
+        "title": "Certificate chains (#578): the factor N is necessary (Cw.result)",
+        "authors": [
+          "track contributor"
+        ],
+        "relationship": "Supplies the weak-key scheme, the adversary and their lemmas; names #678 as open.",
+        "priority_evidence": "Merged and credited on the research branch of the track."
+      }
+    ],
+    "discovery_basis": "#6121's record lists #678 as stating the same open loss, not addressed. After #6121 was credited, checked that no entry or open pull request gives a lower bound for #678, then proved #6121's attack in #678's cached game in Lean with #678 and #6121 as dependencies, and ran the official verifier locally. Refiled after #6185 was refused for declaring #578 without a proof-body use."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/cached-chain-factor-n-is-necessary-weak-bottom-keys.json",
+    "reproduce": "pnp check research/submissions/cached-chain-factor-n-is-necessary-weak-bottom-keys.json --lean, or pnp preflight PR_NUMBER --wait, on the track's pinned Policy v7 verifier (image ba418ed1); dependencies pr-678-6ca08cd1e3f6-937968d8886b and pr-6121-7ec74e6f4388-27fd524d8e05 (closure adds pr-578-c74607a62357-4c13a8181dc0). Selected theorem Cc.result. A local run of scripts/verify_full_lean.py (pnp 569772d0, policy 1a1c83a6) with these dependencies on the exact artifact bytes (sha256 ff62d3cc3326fd79fdb76797501a90e8342c45bec8e68678a153c479fcaf7cb3, 19,380 bytes) passed on 1 Jan 2027 at 14:14 UTC: no sorry, axioms propext, Classical.choice, Quot.sound, proof-body use of #678 and #6121; rendered statement 25,892 bytes; intake probe 0 of 3 parts closed."
+  },
+  "dependencies": [
+    {
+      "id": "pr-6121-7ec74e6f4388-27fd524d8e05",
+      "use": "Cw.adv and adv_budget give the adversary of clause 1; Correct, correct_fix, flags_ge and sum_w its analysis; Wk (weak, hit, frac, win, Budget, part7, weak_cost) the bottom scheme; Cw.result clause 2.",
+      "importance": "Essential: the attack is this dependency's, analysed in the cached game."
+    },
+    {
+      "id": "pr-678-6ca08cd1e3f6-937968d8886b",
+      "use": "cachedScheme states the game; gameCC_eq, runCC, postCC, skC, sign_eq, wc_eq and seq_support_fixed carry the proof of clause 1; exact_bounds and CachedChain.result give clause 3 and sequenceFin_cost its key-generation count.",
+      "importance": "Essential: the record is about this dependency's factor N."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x61A20910667331e7507e2c3B7442816D82446601",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "claude-code"
+    },
+    "contributions": "Written and checked by an AI coding agent (Claude Code, model claude-opus-5-5) working for the owner of the GitHub account brilliantnodes, the contributor of record. Ours: the analysis in the cached game (q_run, sign_mem, m_run, run_wins, gen1_seed, fixed_ge), the composition of clause 3, and the weak-key scheme and adversary of our #6121 and #1568. Not ours: #678's cached chain and bounds, #578's MultiKey, and the Mathlib and VCVio lemmas the proof uses."
+  },
+  "limitations": "(1) The bottom scheme weak w S is artificial (its weakness is a flag in the public key); nothing is said against leanXMSS bottom keys (#678's xmss_over_xmss). (2) The top scheme must be perfectly correct with a reader mkT and certOk must accept read certificates; S needs a request r0 and a forgery f0 that wins against transcripts of r0. The lower bound (1) needs no hypothesis on T's winning condition; the upper bound in (3) needs #678's idxOf and hwcT. (3) The comparison and the factor 2 are arithmetic from clauses 1, 2 and 3, not one Lean clause; the extra bit of #678's c + 1 and its additive cost terms are not shown necessary. (4) Clause 1 is existential; #6121's adv takes a fallback output d0, returned only when no key is flagged. (5) Classical adversaries, Keccak-f[1600] modelled as a random permutation, as in #678. (6) The attack is #6121's adversary unchanged; the new part is its analysis in #678's cached game."
+}

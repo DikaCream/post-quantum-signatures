@@ -1,0 +1,36 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Literal multi-extractor admissibility is exactly repaired admissibility plus early-position degeneracy; repair strict iff k >= 2 (formal)",
+  "claim": "For pinned VCVio Quantum.MultiExtractor.Admissible/AdmissibleLiteral (VCVio@de1c84d6, Quantum/VC/MultiExtractor.lean, Def 7.1 of ePrint 2025/2166 p.49): (1) ME.AdmissibleLiteral bot iff ME.Admissible bot and every early position i with i+1<k of every tuple extracts to bot; (2) for k<=1 the literal and repaired notions coincide for every extractor; (3) for k>=2, whenever some decommitment d i0 (i0.val=0) differs from bot i0, there exists a repaired-admissible extractor that is not literally admissible. So the only extra content of the literal definition over the repaired one is the early-position degeneracy, and the repair enlarges the class exactly in the multi-commitment regime.",
+  "novelty": "Upstream MultiExtractor.lean proves AdmissibleLiteral.admissible (literal implies repaired) and AdmissibleLiteral.extract_eq_bot (literal forces bot at i+1<k), and its docstring asserts the repair is needed for the section 8.3 Merkle extractor, but proves neither the exact converse (repaired plus degeneracy implies literal, via the full-length prefix case) nor that the two notions coincide for k<=1 and differ for k>=2. Scout 2027-01-02 on MuncleUscles/post-quantum-signatures merged+open+closed, plain phrases 'AdmissibleLiteral', 'multi-extractor admissible', 'multi extractor prefix', 'prefix consistent extractor', 'admissible extractor bot', 'Def 7.1 extractor', 'repaired admissibility', 'extract_eq_bot', 'literal admissibility', 'extractor degeneracy', 'TpIC prefix': no hits; 'MultiExtractor' hits only merged #5142 (P2 commutation bound, distinct topic).",
+  "prior_art": [
+    {
+      "reference": "Pinned VCVio Quantum/VC/MultiExtractor.lean (Quantum.MultiExtractor.Admissible, AdmissibleLiteral, AdmissibleLiteral.admissible, AdmissibleLiteral.extract_eq_bot) at VCVio@de1c84d6",
+      "relationship": "Upstream anchor: literal implies repaired and literal degeneracy at early positions; the exact iff, the k<=1 coincidence, and the k>=2 strictness witness are proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5142",
+      "relationship": "Merged P2 commutation bound mentioning MultiExtractor; distinct topic, no admissibility classification."
+    }
+  ],
+  "research_direction": "QROM multi-extractability of vector commitments (Def 7.1): literal vs repaired multi-extractor admissibility",
+  "provenance": {
+    "mode": "extension",
+    "sources": [],
+    "discovery_basis": "Missing converse/strictness laws for pinned Quantum.MultiExtractor.Admissible/AdmissibleLiteral derived from upstream AdmissibleLiteral.admissible + extract_eq_bot plus a full-length-prefix argument and an explicit distinct-index witness extractor; scout 2027-01-02 as in novelty. Avoided families: per-port budget, forgetReg, addRegister, subsystem-lift, qrom-pinch, vc q1/q2 query counts, and dead loci CollisionFree card=size (closed #3441), checkProjector collapse (closed #4668), instability-zero (open #4604/merged #6230), coordinate special soundness (closed #4358/merged #4019), commitment hiding (merged #4279)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/multi-extractor-admissible-literal-exact.json",
+    "reproduce": "Lean 4.36.0 --trust=0 -DwarningAsError=true on the artifact source with import VCVio.Quantum.VC.MultiExtractor against pinned VCVio@de1c84d6; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x507Cb71FC9f2a5f2452FA34461587B8EAE10A408",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Exact classification of literal vs repaired multi-extractor admissibility: literal iff repaired plus early-position degeneracy, coincidence for k<=1, and an explicit strictness witness for k>=2."
+  },
+  "limitations": "Admissibility notions exactly as pinned; no concrete scheme extractor is shown admissible, and the strictness witness is the abstract distinct-index extractor, not the section 8.3 Merkle extractor."
+}

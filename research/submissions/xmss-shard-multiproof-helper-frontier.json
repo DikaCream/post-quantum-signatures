@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "XMSS shard multiproof helper frontier: one leaf per subtree shard, arbitrary offsets, exact helper count and offset invariance (formal)",
+  "claim": "shard_multiproof_helpers_exact. In the pinned EthLib Merkle tree (EthLib@7e6e4b91), open one leaf in each of m consecutive level-t subtree shards: leaf k is (a+k)*2^t + off k with off k < 2^t arbitrary per shard, a + m <= 2^(h-t). The exact number of multiproof helpers is t*m + sum over s < h-t of ((a/2^s)%2 + (1 - ((a+m-1)/2^s)%2)): below level t each shard contributes exactly one helper per level with no sharing, and above level t only the two endpoint shards can contribute, exactly when the endpoint ancestor index has the exposed parity. Consequently the helper count is invariant under every choice of the per-shard offsets off k; opening the full shard range (a = 0, m = 2^(h-t)) costs exactly t*m helpers with zero overhead above the shards; a single shard costs exactly h helpers, the ordinary authentication path; and in all cases t*m <= helpers <= t*m + 2*(h-t). This prices sharded/stateless batch verification exactly: a fleet of XMSS signers each owning one subtree shard and each choosing its own leaf inside its shard pays a multiproof overhead determined only by the shard range, never by the choices, an exact input to batch signature size accounting at 16 bytes per helper digest.",
+  "novelty": "Nearest neighbours fix a common residue or a contiguous block: grinding-stride multiproof helpers (merged) opens a partial stride progression s + i*2^j where every leaf shares the same residue modulo 2^j, so its formula is a function of that residue; two-interval multiproof saving (PR 6173) and interval authentication-path union (PR 2410) open contiguous intervals; the multiproof helper moment law (PR 4978) averages helper counts over uniform openings. None opens one leaf per subtree shard with independent arbitrary offsets, and none states offset invariance: here the exact count t*m + endpoint-parity sum holds for every offset function simultaneously, with the full-range zero-overhead and single-shard path-length sharp cases. The per-level census (exactly m helpers below the shard level, endpoint-only above) is the mechanism, not a readout of the stride formula.",
+  "prior_art": [
+    {
+      "reference": "Grinding-stride multiproof helpers (merged, research artifacts)",
+      "relationship": "Partial stride progression with one common residue modulo 2^j for all opened leaves; formula in the residue. Here independent arbitrary offset per shard and invariance under all offset choices."
+    },
+    {
+      "reference": "Two-interval multiproof saving (PR 6173)",
+      "relationship": "Helper saving for two contiguous opened intervals. Here one leaf in each of m consecutive shards, arbitrary positions inside shards."
+    },
+    {
+      "reference": "Interval authentication-path union popcount (PR 2410)",
+      "relationship": "Union size for a contiguous interval of leaves. Here a transversal of shards, exact count plus offset invariance."
+    },
+    {
+      "reference": "XMSS multiproof helper moment law (PR 4978)",
+      "relationship": "Expected helper count over uniform random openings. Here a deterministic exact count for every shard transversal, no averaging."
+    }
+  ],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-shard-multiproof-helper-frontier.json",
+    "reproduce": "Run pnp check research/submissions/xmss-shard-multiproof-helper-frontier.json --lean under Policy v7. Select shard_multiproof_helpers_exact; it is the exact shard-transversal helper count for pinned EthLib helpers/Position. Verified locally with Lean 4.36.0 in assembled verifier form (import Init plus the imports field plus source extracted from the artifact, against pinned EthLib@7e6e4b91): exit 0, axioms propext, Classical.choice and Quot.sound only, no sorry/native_decide, pp.all root rendering under 12 KB, per-conjunct intake probe 42/42 basic-tactic attempts fail (0 fallen), formula brute-force checked in Python for h <= 8 over all shard ranges and random offsets."
+  },
+  "limitations": "Exactly one opened leaf per shard and shards are consecutive level-t subtrees inside one height-h tree; multiple leaves per shard, non-consecutive shards, and mixed shard heights are not classified. The count is for the pinned helpers list (siblings of path nodes); byte pricing at 16 bytes per digest is the consumer reading, not part of the formal statement.",
+  "research_direction": "XMSS/Merkle multiproof helper count frontier for sharded batch verification",
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x33455e66A9072A680c89c99fd6B466dCA124120e",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Wrote the Lean formalization of the shard-transversal multiproof helper frontier: per-level helper census below and above the shard level via pinned helpers_spec/mem_helpers_go, interval attainment for endpoint ancestors, exact endpoint-parity formula, offset invariance, full-range and single-shard sharp cases, and the two-sided bound."
+  },
+  "provenance": {
+    "mode": "integration",
+    "discovery_basis": "Searched post-quantum-signatures PRs via GitHub issue search (2027-01-01) for shard multiproof helpers (2 closed, neither a shard transversal), offset invariance multiproof (0), one leaf per subtree multiproof helpers offset (0), arbitrary offset stride multiproof helpers (0), theorem name and slug (0). Read the merged grinding-stride multiproof helpers claim in full (common-residue stride progression) and the two-interval saving, interval union and helper moment claims; none states independent per-shard offsets or offset invariance. Slug absent from the 1938 merged research artifacts. Search is not exhaustive.",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "title": "EthLib Merkle multiproof: helpers and Position",
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Merkle/Multiproof.lean",
+        "priority_evidence": "Pinned EthLib at 7e6e4b91; helpers, helpers.go and Position are defined there.",
+        "relationship": "Defines the pinned multiproof helper list whose exact shard-transversal length is proved here."
+      },
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "title": "EthLib proofs: Merkle multiproof completeness (helpers_spec, mem_helpers_go)",
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Merkle/Multiproof/Basic.lean",
+        "priority_evidence": "Pinned EthLib proofs module at 7e6e4b91; helpers_spec, mem_helpers_go, helpers_nodup, helpers_inside are proved there.",
+        "relationship": "Supplies the helper membership characterization used for the per-level census."
+      }
+    ]
+  }
+}

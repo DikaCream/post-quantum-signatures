@@ -1,0 +1,64 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Optimal precommitment of EthLib XMSS draws under arbitrary bounded pre-draw cancellations",
+  "claim": "XmssHandoff.result fixes one ordered request batch, a UInt64 range [b,L), an earlier-event visibility relation and a cancellation budget t. Select k requests once, preserving order. For every subsequence losing at most t selected requests, each surviving event reads the maximum of b and observed survivor counters and calls EthLib getNextXmssLeafIndex. All these scenarios admit successful in-range draws with distinct leaves iff k <= L-b and each selected event sees the previous min(t+1, its position) selected events. The theorem supplies a dynamic program, proves its recurrence has a solution, and certifies every table satisfying it. With m candidates left, the table depends on only the first t+1 selected events to their right. Skip the last candidate or include it if every occupied window slot sees it, then shift the window. At the empty initial window the exact admissible sizes are zero through min(table value, L-b). A single witness realizes all these sizes by prefixes. For example, with predecessors [],[0],[1],[0,1,2],[1,3], five leaves and one allowed cancellation, all five requests work without cancellations but dropping 1 leaves 2 unable to observe 0. Choosing 0,1,3,4 survives every single cancellation and is optimal.",
+  "novelty": "The scheduling choice precedes the universal cancellation quantifier. Deleting the entire intervening block forces each required edge, while bounding gaps proves sufficiency. A scalar path length loses the information needed for the next decision. The proof gives an exact bounded-window recurrence with matching sufficiency and impossibility for every workload. Ordered path powers and dynamic programming are standard. The proposed contribution is their precise connection to cancellation-robust checked leaf allocation and a common optimal prefix certificate.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3856",
+      "relationship": "Sequential iteration supplies the checked capacity baseline. A selected batch here must work across all allowed induced subsequences."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/465",
+      "relationship": "Workers can lose durable disjoint leases. Here a canceled request consumes nothing and surviving events recompute maximum reads."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3870",
+      "relationship": "Worker outages affect verification of an aggregate. Our omissions change which counter states are visible before signing."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4008",
+      "relationship": "Durable receipts handle retries including an interruption after reservation. Such a committed reservation is explicitly outside this omission model."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3832",
+      "relationship": "Assigns a fixed pool of leaves to request windows. Here cancellations change subsequent draws and the chosen batch must tolerate every allowed removal."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3948",
+      "relationship": "Decides replay of completed concurrent calls. Here decisions are made before draws and must remain valid for every allowed survivor sequence."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2202",
+      "relationship": "Honest quorum overlap supplies a sufficient ordering mechanism. Here visibility varies per request and a preselected schedule must remain fresh."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3034",
+      "relationship": "Uses nesting depth to color dyadic leases. The ordered visibility window here describes which removals can make two requests adjacent."
+    }
+  ],
+  "research_direction": "Stateful leanXMSS signer admission with a bounded unused range and pre-draw cancellations",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Extended our unpublished visibility model by requiring a single selection before cancellations. Compared pinned EthLib Leaves, targeted open and closed GitHub searches, and the active intake index. Historical coverage is incomplete. Standard graph powers and dynamic programming are background, not priority claims."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-robust-counter-admission.json",
+    "reproduce": "Run pnp check research/submissions/xmss-robust-counter-admission.json --lean with the pinned Policy v7 verifier. Selected theorem XmssHandoff.result."
+  },
+  "limitations": "Assumes a trusted common base, authorized unused range, fixed order, stable visibility between survivors, and maximum selection with no deliberate gaps. Every cancellation removes a request before any state change. No lost acknowledgements, post-draw crashes, leases, reordered messages, adaptive rescheduling or malicious counter values. The objective counts admitted requests, not completed signatures. The table can grow exponentially with the budget. The theorem verifies the recurrence, not a particular executable planner, network implementation, durability or signature security.",
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xdf951C890dC37866a752306B5164924cae3334B7",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Formalized universal survivor semantics using native checked draws, the exact visibility criterion, recurrence correctness, state sufficiency and optimal prefixes. Checked the planner against direct survivor replay."
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Identical-until-bad hop pays the ever-bad mass with no preservation: equal ever masses, final-state form fails at distance one",
+  "claim": "Merged #6091 proves the total-variation form of the identical-until-bad fundamental lemma for pinned VCVio stateful handlers, with limitation verbatim: \"Both handlers must preserve the bad flag once raised (needed for equal bad masses in the reverse direction); the bound is the bad mass of the first run, with no claim about which event attains the distance.\" This closes the preservation clause. For every pinned QueryImpl.AgreeUntilBad pair of handlers, every oracle computation and every initial state, with no QueryImpl.PreservesInv hypothesis on either handler, there is a single price E such that: (1) the total-variation distance of the two runs is at most E; (2) E is the ever-bad mass of the first run, the probability that some visited state is bad, read through the pinned QueryImpl.extendState flag that latches on the first bad pre- or post-state; (3) E is also the ever-bad mass of the second run, so the two ever-bad masses are equal with no preservation; (4) the final bad mass of the first run is at most E. Preservation is necessary for the final-state form of #6091: two explicit handlers on three states agree until the bad state, neither preserves it, and a two-query computation ends at total-variation distance exactly one with final bad mass zero in both runs and ever-bad mass one, so the ever-bad price is attained and no final-state price can replace it. The obstacle is that once the flag can clear, final states carry no record of the divergence: agreement must be lifted to the latched ever-bad flag, preservation proved for the flag itself, and the bound transported back through the pinned state projection, which is exactly where a clearing flag breaks the parent argument. Game hops in signature reductions whose bad event is transient, such as a collision or table-growth flag later overwritten, can now be charged the ever-bad mass directly.",
+  "novelty": "Whole-track sweep on 2027-01-01 of all 6,157 post-quantum-signatures PRs (open, merged and closed-unmerged, title and body): AgreeUntilBad returns only merged #6091, whose limitation is quoted in the claim, and closed #4099, a growth-charged hop that assumes both handlers preserve bad and states no total-variation or ever-bad price; identical-until-bad also returns closed #4435 (invariant frontier for a Boolean bad flag, no run distance) and closed #2177 (abstract finite-atom game-loss law, no pinned handlers), plus merged work that only mentions the phrase. Ever-bad returns no PR. No prior work states a total-variation bound without preservation, equality of ever-bad masses, or a counterexample showing the final-state form fails when the flag clears. Novelty, cap and behind rechecked immediately before signing.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/6091",
+      "relationship": "Merged total-variation identical-until-bad bound assuming both handlers preserve bad; its limitation is the clause closed here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4099",
+      "relationship": "Closed growth-charged identical-until-bad hop assuming preservation on both sides; no total-variation or ever-bad statement."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/OracleComp/SimSemantics/StateT/UntilBad.lean",
+      "relationship": "Pinned AgreeUntilBad, PreservesInv and extendState bookkeeping used to latch the ever-bad flag."
+    }
+  ],
+  "research_direction": "Game hopping in post-quantum signature reductions with transient bad events: exact total-variation pricing without flag preservation",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Limitation-first scout of fresh merges: #6091 merged 2027-01-01 with limitation requiring both handlers to preserve the bad flag.",
+    "sources": [
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/OracleComp/SimSemantics/StateT/UntilBad.lean",
+        "title": "Pinned VCVio identical-until-bad handlers",
+        "authors": [
+          "Verified-zkEVM contributors"
+        ],
+        "relationship": "Pinned AgreeUntilBad and PreservesInv anchored in the statement.",
+        "priority_evidence": "Policy v7 in-scope territory: post-quantum signature game hops via VCVio."
+      },
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/EvalDist/DiscreteTVDist.lean",
+        "title": "Pinned VCVio discrete total variation",
+        "authors": [
+          "Verified-zkEVM contributors"
+        ],
+        "relationship": "Pinned discreteTVDist anchored in the statement.",
+        "priority_evidence": "Policy v7 in-scope territory: statistical distance for signature experiments via VCVio."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/identical-until-bad-ever-bad-tv-price.json",
+    "reproduce": "pnp check research/submissions/identical-until-bad-ever-bad-tv-price.json --lean under Policy v7. Locally compiled clean under Lean 4.36.0 -DwarningAsError=true as the exact isolated bundle (the two imports above) against the pinned closure VCVio@de1c84d6, axioms propext/Classical.choice/Quot.sound, dependencies [] with no bundle-namespace references in the root statement. Import precedent under the current pin era: both modules merged in #6091. AI-assisted (Muse)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "muse"
+    },
+    "contributions": "Statement and Lean proof by Gap Hunter for Lana: scouted the preservation limitation of merged #6091, lifted agreement to the latched ever-bad flag, proved the total-variation bound with equal ever-bad masses and no preservation, and a three-state counterexample showing the final-state form fails at distance one. AI-assisted (Muse)."
+  },
+  "limitations": "The ever-bad price is read through the pinned extendState flag latching on bad pre- or post-states, so a run starting bad pays one; no attaining event for the distance and no bound for handlers that disagree before the flag is raised are claimed."
+}

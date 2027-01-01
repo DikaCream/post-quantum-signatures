@@ -1,0 +1,88 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "EthLib XMSS claim sets admit fixed checkpoint tests with a sharp 1,620-byte cutoff per distinct claim",
+  "claim": "Fix an EthLib XMSSChecks.claimSet verifier and request array. Supply an accepted list of entries W with pairwise distinct claims. For arbitrary raw prefixes x and y, agreement after every common continuation is equivalent to agreement on this fixed finite family. Test the encoding of W and, for every requested claim c, all fragments shorter than claimEntrySize followed by W encoded without c. Both prefixes may stop inside entries. The number of distinct reachable Boolean profiles on these tests is exactly the minimum number of states in a deterministic byte-at-a-time verifier, expressed as an iff for every capacity k. Every probe has length at most 1,620 times |W|. If one out-of-request or failing entry exists, a uniform suffix-length cutoff works for all pairs of prefixes iff it is at least this large.",
+  "novelty": "PR #5876 establishes a finite length test across different verifiers. In the fixed-verifier setting, it still quantifies over every string through a prefix-dependent gap plus the length of all claim occurrences. Here all variation beyond a fragment of at most 1,619 bytes is confined to a fixed table and its single-claim deletions. Split any accepted suffix by its length modulo 1,620. After the initial fragment, a deletion test for c succeeds exactly when the completed history is valid and already contains c. A nonempty valid history supplies a requested claim that transfers validity itself. An empty history forces an empty fragment, where the full table is essential. This transfers arbitrary continuations using the native decoder. The profile equivalence supports a minimal-state construction via representatives of its reachable range. Comparing the empty prefix with one permanently rejected entry proves the uniform length lower bound.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5876",
+      "relationship": "Closest prior result. Bounded suffix inclusion for two different verifiers. We fix one verifier, replace the search through arbitrary strings with a prefix-independent family, prove a sharp length threshold and characterize minimum streaming capacity."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5423",
+      "relationship": "Characterizes existence of a short accepting completion for a given partial prefix. Testing equivalence of two arbitrary histories needs preservation of exactly what distinguishes them."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1975",
+      "relationship": "One-pass state lower bound on a stream of complete entries. Our transition alphabet is UInt8 and prefixes may end at any byte."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3314",
+      "relationship": "Resumable ordered decoding with delayed entry outputs. Boolean verification observes only validity and claim coverage and therefore needs its own equivalence relation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3838",
+      "relationship": "Proposes a streaming acceptance construction for arbitrary splits. This proof characterizes precisely which checkpoints can share a state."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Xmss/ClaimSet.lean#L46-L97",
+      "relationship": "Native codec and verification predicate. The proof uses their precise treatment of duplicates and rejection."
+    },
+    {
+      "reference": "https://leanprover-community.github.io/mathlib4_docs/Mathlib/Computability/MyhillNerode.html",
+      "relationship": "Classical right-language equivalence motivates the abstract state-count argument. The signature-specific contribution is the finite family separating all byte histories and the exact length cutoff."
+    }
+  ],
+  "research_direction": "Exact limits for streaming the native standalone EthLib XMSS signature aggregate verifier, including mid-entry checkpoints and duplicate requests.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Xmss/ClaimSet.lean",
+        "title": "EthLib XMSS claim-set verifier",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Imports the verifier, encoder and decoder. The local round-trip proof uses the vector extensionality method in the upstream private codec lemma.",
+        "priority_evidence": "Pinned EthLib version 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5876",
+        "title": "Finite differential testing of two partially received EthLib XMSS claim-set proofs",
+        "authors": [
+          "tumhi4"
+        ],
+        "relationship": "Compared the theorem and its proof by suffix selection. This proof uses fixed tables with one row omitted instead.",
+        "priority_evidence": "Credited pr-5876-9fd2fc152077-290f310024bf."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5423",
+        "title": "Sharp continuation budget for EthLib XMSS verification inside a partial entry",
+        "authors": [
+          "metaremover"
+        ],
+        "relationship": "Related length and framing arguments. Our byte-count lemmas are proved locally and the lower bound concerns distinguishing two histories.",
+        "priority_evidence": "Credited pr-5423-2bcfc1ad0599-6c7aa351d4f6."
+      }
+    ],
+    "discovery_basis": "Reviewed pinned EthLib ClaimSet, the signatures evidence index, merged research records and open PRs for streaming, resume, continuation, prefix, decoder, state and claim-set results. Compared #5876, #5423, #1975, #3314 and #3838. No identical fixed-table characterization found in this review. Concurrent results may exist."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-claim-checkpoint-probes.json",
+    "reproduce": "Run pnp check research/submissions/xmss-claim-checkpoint-probes.json --lean with the pinned post-quantum-signatures Policy v7 environment on Lean 4.36.0. Check WireCheckpoint.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x64Fd8122a56C09a6219C515d9261817D31E97Dd6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Used Codex to develop and check the finite deletion tests, transfer across byte boundaries, sharp uniform cutoff and exact finite streaming capacity. The submission imports pinned library modules only."
+  },
+  "limitations": "One fixed signature check and request array, with an accepted table containing each requested claim once. Sharpness of the length cutoff additionally requires a forbidden or failing entry. The profile count is an exact characterization, with no closed form for an arbitrary verifier. The set of fragments is extremely large. The proof gives neither a fast enumeration algorithm nor a practical memory estimate, and makes no cryptographic security claim."
+}

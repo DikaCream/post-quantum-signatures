@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Pinching a Kraus operator is exact: fixed point and zero leak iff it commutes with the projectors (formal)",
+  "claim": "For pinned VCVio Quantum.Hybrid.pinch at VCVio@de1c84d6, with P and P' projectors (idempotent; hermitian for the leak part) and any Kraus operator U: (1) pinch P P' U = U iff P' * U = U * P; (2) pinching is idempotent, pinch P P' (pinch P P' U) = pinch P P' U; (3) the leak (U - pinch P P' U)^H (U - pinch P P' U) = 0 iff P' * U = U * P. So the potential-certificate / pinched-runtime argument charges leak exactly on the non-commuting Kraus operators, and pinching a commuting operator is a no-op.",
+  "novelty": "Upstream Potential.lean proves the pinched operator commutes with the projectors (Hybrid.mul_pinch) and that the leak has the Kraus weight of the commutator (Hybrid.conjTranspose_sub_pinch_mul), but not the exact converse classification of when pinching is a no-op or the leak vanishes. Scout 2027-01-02 on MuncleUscles/post-quantum-signatures merged+open+closed with plain phrases 'pinch', 'Hybrid.pinch', 'pinched runtime', 'pinch commutes', 'potential certificate exact': Hybrid.pinch / pinched runtime / potential certificate exact have no hits; 'pinch' hits are the distinct QuantumFoundations labelling pinch (#4904/#5066 closed), compressed-oracle pinching constants (#4782 merged, #5011 closed) and a projector frontier (#5130 closed), none about the Kraus-operator pinch of the potential certificate.",
+  "prior_art": [
+    {
+      "reference": "Pinned VCVio Quantum/Comp/Potential.lean (Hybrid.pinch, Hybrid.mul_pinch, Hybrid.conjTranspose_sub_pinch_mul, QuantumRuntime.pinchStep, eventWeight_pinch_eq_zero, krausWeight_sub_pinch) at VCVio@de1c84d6",
+      "relationship": "Upstream anchor used to build the pinched runtime in the potential certificate; states commutation of the pinched operator and the leak/commutator Kraus-weight identity, not the fixed-point or zero-leak iff classification proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4782",
+      "relationship": "Merged compressed-oracle pinching constants optimality; distinct topic (constants in Lemma 5.9), no Kraus pinch fixed-point law."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5066",
+      "relationship": "Closed QuantumFoundations labelling pinch composition law; distinct pinch notion (labellings), not Hybrid.pinch on Kraus operators."
+    }
+  ],
+  "research_direction": "QROM post-quantum signature reductions: exactness of the potential certificate / pinched runtime, leak charged exactly on non-commuting Kraus operators",
+  "provenance": {
+    "mode": "extension",
+    "sources": [],
+    "discovery_basis": "Missing converse/exactness law for pinned Hybrid.pinch: upstream gives mul_pinch (pinched commutes) and the leak weight identity, from which the fixed-point iff, idempotence and zero-leak iff are derived; scout 2027-01-02 as in novelty."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/qrom-pinch-fixed-point-leak-exact.json",
+    "reproduce": "Lean 4.36.0 --trust=0 -DwarningAsError=true on the artifact source with import VCVio.Quantum.Comp.Potential against pinned VCVio@de1c84d6; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x507Cb71FC9f2a5f2452FA34461587B8EAE10A408",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Exact fixed-point, idempotence and zero-leak classification of pinned VCVio Hybrid.pinch: pinch P P' U = U and zero leak each iff P' * U = U * P."
+  },
+  "limitations": "Projectors exactly as pinned (idempotent, hermitian for the leak conjunct); a single Kraus operator, no concrete scheme bound or runtime-level statement claimed."
+}

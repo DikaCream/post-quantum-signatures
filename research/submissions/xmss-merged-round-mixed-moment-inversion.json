@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "All mixed moments of weighted XMSS committee multiproofs under round merging, with exact binomial inversion",
+  "claim": "Contribution.result. Fix a height h, n rounds of leaf requests A_i on one binary committee tree, and r integer price functions on Merkle positions. The only restriction on each list is that indices lie below 2^h. For each k, form H(k) by choosing k distinct rounds in every possible way. For each choice concatenate the lists, run the pinned EthLib Merkle.helpers once and multiply the r sums of prices over that same helper list. H(k) sums these products. To form D(s), independently for each factor a choose a nonroot node v and either test v with coefficient w_a(v) or test its parent with coefficient -w_a(v). Add the product of coefficients to bin s exactly when s of the n individual rounds avoid all tested subtrees simultaneously. Then H(k) = sum_s C(s,k) D(s) for every k, and D(s) = sum_{k=s}^n (-1)^(k-s) C(k,s) H(k) for 0 <= s <= n. Both identities hold over the integers, including empty rounds, repeated leaves and arbitrary overlap. Thus the n+1 signed bins are uniquely recoverable from the moment totals. Dividing H(k) by C(n,k) for k <= n gives the uniform mixed moment. Unit prices give raw helper-count moments. Two distinct cache masks give the cross term for covariance.",
+  "novelty": "The sampling unit is a whole round. A single choice can open leaves in both children of many forks. The prior independent-leaf and fixed-frontier formulas do not preserve this dependence. Expanding each native helper charge as a difference of two vacancy indicators turns a product of r correlated charges into one simultaneous avoidance test per signed tuple. The resulting n+1 bins work for every merge size, and the inverse recovers exactly those signed totals. This identifies a statistic of a fixed workload that includes arbitrary correlations between helper prices. The binomial inversion identity itself is classical. For a concrete distinction, consider the height-3 pair lists [(0,4),(1,5),(2,7),(3,6)] and [(0,4),(1,6),(2,5),(3,7)]. Both use every leaf once. Their unit-price first-moment totals for k=0..4 coincide at [0,16,20,8,0]. Yet their six pair merges cost [2,2,4,4,4,4] and [3,3,3,3,4,4] helpers in sorted order, giving second-moment totals 72 and 68. These numbers are an independently enumerated illustration.",
+  "prior_art": [
+    {
+      "reference": "Track submission xmss-multiproof-helper-moment-law",
+      "relationship": "Sums native helper counts over ordered tuples of uniform leaf draws. Here each index selects an entire prescribed round without replacement, and all factors see one shared merge."
+    },
+    {
+      "reference": "Track submission xmss-multiproof-union-second-moment",
+      "relationship": "The second moment concerns a union of authentication paths. A sibling already reconstructed from selected leaves is absent from the native helper list. The present theorem handles this cancellation at every order."
+    },
+    {
+      "reference": "Track submission octopus-helper-cylinder",
+      "relationship": "Counts leaf subsets subject to required helpers by factoring over residual sibling sets. An indivisible round may meet multiple disjoint sibling sets, so those sets can overlap in the space of round indices. The joint vacancy count handles this coupling."
+    },
+    {
+      "reference": "Track submission octopus-conditional-frontier-distribution",
+      "relationship": "Factors a size distribution for individual new leaves extending an initial mask. Here the initial data are arbitrary lists of requests selected together by round, with separate prices for each factor."
+    },
+    {
+      "reference": "Track submissions merkle-correlated-helper-volume and merkle-margin-balancing",
+      "relationship": "Optimize totals of separately authenticated rounds subject to frequency or load constraints. Here a fixed schedule is merged before computing helpers. Each subset gives a single proof."
+    },
+    {
+      "reference": "Track submission pors-ancestor-full-pmf",
+      "relationship": "Uses binomial inversion to recover occupancy at one level from empty-block counts. Here inversion acts on merge sizes to recover signed joint vacancy totals across levels and across prices."
+    },
+    {
+      "reference": "Track submission merkle-forest-dedup-expected-siblings",
+      "relationship": "Computes the mean over fixed-size leaf subsets in a complete tree. The singleton-round unit-price first moment is the comparable special case."
+    }
+  ],
+  "research_direction": "Exact moments and covariance for shared XMSS committee authentication across arbitrary merged request rounds",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Merkle/Multiproof.lean",
+        "title": "EthLib Merkle multiproofs",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Provides the native helper computation and coverage predicate. The proof derives its signed vacancy expansion by recursion on helpers.go.",
+        "priority_evidence": "Policy v7 pins this implementation at commit 7e6e4b91. The contribution uses its public definitions."
+      }
+    ],
+    "discovery_basis": "Compared all 1,998 supplied slugs with the research snapshot b524ba258 and searched all corresponding titles, claims, novelty descriptions and research directions for related moments, inversion, occupancy, pricing and merger results. Reviewed nearby records and searched public PRs for binomial inversion, merged rounds and multiproof histograms. No equivalent paired transform surfaced in that scope. The search cannot establish global priority or exclude unpublished work. The proof uses Mathlib's alternating binomial sum and finite products of sums."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-merged-round-mixed-moment-inversion.json",
+    "reproduce": "Run pnp check research/submissions/xmss-merged-round-mixed-moment-inversion.json --lean with the pinned Policy v7 checker. The bundle selects Contribution.result. The two example schedules can also be checked by listing all 16 subsets of each schedule and counting empty children of occupied parents."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xFb5f4cbA651E91BA0C856a12E2692fb1BD290Fa2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Developed the mixed-moment statement, derived the native helper decomposition and the joint counting argument, proved both transform directions in Lean, and checked the illustrative schedules by independent enumeration."
+  },
+  "limitations": "This is a theorem about authentication data for hash-based signature committees. Repeated requests can concern the same public leaf. They imply no permission to reuse an XMSS signing key. The inverse recovers signed sums of coefficients, with no claim of identifying the underlying schedule. Enumerating signed tuples can be expensive at high order. No runtime improvement, signature verification correctness or security reduction is asserted. No FORS predicate is used. For the signature tuple, sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes and q_s are all inapplicable because no complete signature parameter set is proposed."
+}

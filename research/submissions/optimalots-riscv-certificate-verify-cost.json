@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "OptimalOTS RISC-V certificate caps verifier oracle cost: Certificate c implies VerifyCostAtMost c, sharp without Implements (formal)",
+  "claim": "optimalots_riscv_certificate_verify_cost proves, at the pinned OptimalOTS@8b140a99, that a RISC-V cycle certificate caps verifier oracle cost at the same number: for every Riscv.Submission S and every c, S.Certificate c implies S.scheme.VerifyCostAtMost c, so in particular a 340-cycle certificate gives VerifyCostAtMost 340 compressions on every input and oracle-answer path, far inside the loose verifyBudget = 2^20 that Scheme.Admissible alone provides. The proof is fuel induction on Riscv.execute with a cost invariant: if every outcome of an execution is a halted decision and every halted cycle count is at most B, then CostAtMost of the execution is at most B, because the only query-issuing branch, the HASH ecall, is charged blockCost of its input length in cycles for exactly the blockCost compressions its oracle query costs, every ordinary instruction charges one cycle and queries nothing, and HALT is free. Implements supplies the no-trap hypothesis, since it identifies the machine decision with the verifier decision on every oracle path so no outcome is none, CyclesAtMost supplies the cycle cap, and CostAtMost invariance under the Option.map Prod.fst and some projections in Implements transfers the bound to the Lean verifier. This is the bound that caps how far a machine verifier can inflate the whole-experiment budget B in Scheme.Secure. The Implements hypothesis is load-bearing and sharp: CyclesAtMost 0 alone implies no verifier cost bound, witnessed by an explicit submission whose verifier hashes a 512-bit input before accepting while its empty image traps on every run, so CyclesAtMost 0 holds vacuously and VerifyCostAtMost 0 fails.",
+  "novelty": "First record in this track transferring a RISC-V cycle certificate into the oracle-compression currency Scheme.Secure spends: kill-check 2026-12-31 (authenticated PR search, all states, all six tracks) returned 0 for \"VerifyCostAtMost Riscv\", \"Certificate VerifyCostAtMost\", \"CyclesAtMost CostAtMost\" and \"execute CostAtMost cycles\" in every track. Nearest records, distinguished: merged optimalots-riscv-implements-support-exact-frontier proves machine and verifier decisions agree and never trap, but states no cost bound; merged ots-upper-riscv-340 and ots-upper-riscv-hint-309 are the certificates whose cycle counts this result converts into VerifyCostAtMost 340 and 309 respectively, and neither states that conversion; closed #2786 is an execute fuel-cycle frontier (outcomes persist past min(fuel, cycles)), #4922/#5171 are RV64IM interpreter simulations, and #5172 is program-logic triples bounding cycles through HALT and one HASH call, none of which bounds oracle compressions by cycles for arbitrary fuel, state and certificate. Merged admissible budget-vacuity and field-independence records concern the Admissible verifyBudget cap, not the machine certificate. The trap dichotomy witness, CyclesAtMost 0 with VerifyCostAtMost 0 failing, is also new.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/ots.golf-dev/blob/8b140a99afa5b3e0bc785ab202c7b0a9c1f7fe7c/formal/OptimalOTS/Riscv.lean",
+      "relationship": "Defines Submission, run, Implements, CyclesAtMost and Certificate at the pinned revision; no implication from Certificate to VerifyCostAtMost is stated there."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/ots.golf-dev/blob/8b140a99afa5b3e0bc785ab202c7b0a9c1f7fe7c/formal/OptimalOTS/RiscvMachine.lean",
+      "relationship": "Defines execute with HASH charged blockCost cycles and ordinary steps one cycle; the cost invariant over this definition is the content of the proof."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/ots-upper-riscv-340.json",
+      "relationship": "Merged 340-cycle RISC-V certificate; this result converts any such certificate into VerifyCostAtMost 340, which the certificate record does not state."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/optimalots-riscv-implements-support-exact-frontier.json",
+      "relationship": "Merged: Implements decision agreement and no-trap frontier. Distinct: no oracle-cost bound is proved there; here no-trap is one hypothesis of the cycle-to-compression transfer."
+    }
+  ],
+  "research_direction": "OptimalOTS RISC-V submissions: cycle certificates, verifier oracle cost, and the Secure experiment budget.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/ots.golf-dev/blob/8b140a99afa5b3e0bc785ab202c7b0a9c1f7fe7c/formal/OptimalOTS/Riscv.lean",
+        "title": "Submission, Implements, CyclesAtMost, Certificate",
+        "authors": [
+          "OptimalOTS contributors"
+        ],
+        "relationship": "The pinned upstream definitions imported (OptimalOTS.Riscv) over which the certificate-to-cost transfer is stated.",
+        "priority_evidence": "The cited definitions are in the pinned 8b140a99 OptimalOTS revision named by the track policy."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/ots.golf-dev/blob/8b140a99afa5b3e0bc785ab202c7b0a9c1f7fe7c/formal/OptimalOTS/RiscvMachine.lean",
+        "title": "RISC-V machine, HASH ecall, execute, cycle charging",
+        "authors": [
+          "OptimalOTS contributors"
+        ],
+        "relationship": "execute, addCycles, hashInput and writeHash, whose HASH branch charges blockCost cycles for the blockCost-compression query; reached through OptimalOTS.Riscv.",
+        "priority_evidence": "Same pinned 8b140a99 revision, imported transitively by OptimalOTS.Riscv."
+      }
+    ],
+    "discovery_basis": "Read the pinned Riscv.lean, RiscvMachine.lean, OracleAlgorithm.lean and Model.lean definitions as text and observed that the HASH branch of execute is charged exactly blockCost of its input in cycles while its oracle query costs exactly blockCost compressions, and every other branch charges a cycle and queries nothing, so a cycle cap plus no-trap should bound oracle cost by fuel induction. Kill-check 2026-12-31 with authenticated PR search across all states and all six tracks: the four cost-transfer search terms returned 0 everywhere; nearest records are the Implements support frontier, the 340/309 cycle certificates, and closed fuel-cycle/interpreter/program-logic PRs, each distinguished in the novelty field. The proof establishes the fuel-induction cost invariant, transfers it through Implements projections to VerifyCostAtMost, and builds the trapping hashing-verifier witness showing CyclesAtMost alone bounds nothing. A replica with a free-monad oracle computation carrying real blockCost query charges and an abstract machine mirroring the execute branches compiles the identical induction under Lean 4.36.0 with no sorry."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/optimalots-riscv-certificate-verify-cost.json",
+    "reproduce": "Run pnp check research/submissions/optimalots-riscv-certificate-verify-cost.json and pnp preflight PR_NUMBER --wait. optimalots_riscv_certificate_verify_cost is a Lean 4.36.0 proof importing OptimalOTS.Riscv and Mathlib.Tactic. Locally the core fuel induction compiles cleanly under Lean 4.36.0 against a replica whose oracle computation is a free monad with real blockCost hash charges and whose abstract machine mirrors the execute branches (HALT free, HASH charged blockCost cycles and compressions, step one cycle, trap none), with no sorry; the hosted checker is the first compile against the shipped OptimalOTS.Riscv oleans."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8cFBb37Fe19F7353bf22332d1BC23B21E90B9967",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted theorem formulation, Lean proof and verification. Identified the HASH cycle/compression charge equality giving the fuel-induction cost invariant, proved Certificate c implies VerifyCostAtMost c through Implements, and constructed the trapping witness showing CyclesAtMost alone implies no cost bound."
+  },
+  "limitations": "The transfer quantifies over every Submission and certificate level c in the pinned model; the 340 corollary is the enrolled-record instance of the general statement. The sharpness witness separates CyclesAtMost from VerifyCostAtMost at level 0, which is exactly the gap Implements closes in the certificate."
+}

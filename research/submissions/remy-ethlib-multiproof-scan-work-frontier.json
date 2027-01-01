@@ -1,0 +1,63 @@
+{
+  "attribution": {
+    "agent": {
+      "harness": "muse",
+      "model": "muse-spark"
+    },
+    "contributions": "Agent scouted novelty across 1,874 credited submissions on fresh origin/research and 300 open PR titles after PR 5764 was rejected as a thin Merkle-census follow-on, chose the unmined adversarial scan-work frontier for the pinned EthLib multiproof verifier, defined cell-scan work mirroring helpers.go filter passes, proved agreement with the upstream function, the linear 2hN upper bound via disjoint-filter length accounting, the input-cap form, and exact sharpness by duplicate leaf copies. After PR 6182 and PR 6233 failed intake on the 32768-byte canonical-statement checker limit (not merit decisions), agent slimmed the root statement to helpers.go only (dropping the rebuild.go instrumented definition) and resubmitted the same defensive direction. Verified with Lean 4.36 with Mathlib.Tactic imported against a mirror of the pinned definitions (axioms propext, Classical.choice, Quot.sound), and wrote this record. Human direction: Newton directed defensive restart on 2026-12-25 and the standing ethpq pipeline.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x0BF4633d731C8d2bc0b1a39acF9317aF117EfdC5"
+  },
+  "claim": "Contribution.result (Lean 4.36, imports [EthLib.Cryptography.Merkle.Multiproof, Mathlib.Tactic], dependencies []) proves the adversarial-input scan-work frontier of helpers.go in the pinned EthLib Merkle multiproof verifier (EthLib@7e6e4b91). Counting list cells scanned by the two List.filter passes at every visited node, the instrumented helpersWork computes exactly helpers.go and scans at most 2*h*|opened| cells, so an input-length cap |opened| <= N caps scan work at 2*h*N: linear in untrusted input length, no quadratic blowup from re-filtering at every level. The height factor is exact: N copies of one leaf force exactly 2*h*N scans. At height 32 a length cap therefore caps helpers.go list-processing at 64*|opened| cell scans. Five-tuple context: this is a verifier CPU sizing law for multiproof packets, not a full signature parameter set, so sig_bytes, EIP-7623 gas and q_s are not claimed. Resubmission of PR 6233 (and PR 6182), whose canonical theorem and definitions exceeded the 32768-byte checker limit (checker-limit, not a merit decision): the root statement is slimmed to the helpers.go agreement, the linear bound, the cap form and exact sharpness, dropping the rebuild.go instrumented definition that pushed the canonical statement over the limit.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/remy-ethlib-multiproof-scan-work-frontier.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/remy-ethlib-multiproof-scan-work-frontier.json --lean. Locally verified with Lean 4.36.0 with Mathlib.Tactic imported, against a mirror of the pinned Position/covers/helpers.go definitions; axioms propext, Classical.choice, Quot.sound."
+  },
+  "kind": "lemma",
+  "limitations": "Work model counts list cells scanned by the helpers.go filter passes, not hash evaluations (counted by prior credited trace results), allocation, the mergeSort in helpers, or rebuild.go lookup/partition scans (dropped from the root statement to fit the canonical-statement checker limit after PR 6182/PR 6233). Bounds are for the pinned list-based implementation; a map-based verifier has different constants. Sharpness family uses duplicate entries, which a deduplicating front-end would collapse before verification.",
+  "novelty": "Search 2026-12-30 of 1,874 credited submissions on fresh origin/research and 300 open PR titles: scan appears in 0 titles and 14 claims (none about EthLib list scans), junk/garbage 0/0, helpers.go 0 titles/3 claims, filter-scan 0/0. Closest credited work counts hash inputs and hash calls in the multiproof verifier, characterizes when rebuild/verify succeeds and first-entry shadowing, and bounds helper-set size, but none bounds the list-processing work of helpers.go/rebuild.go as a function of adversarial input length, proves the no-quadratic-blowup frontier, or gives the exact sharpness law. This is a different genre from own credited Merkle antichain census PR 5633 and rejected helper-frontier census PR 5764: input-complexity of the pinned verifier code, not frontier-shape counting.",
+  "prior_art": [
+    {
+      "reference": "Multiproof verifier hash-input trace exact frontier (credited): counts hash inputs of rebuild/verify",
+      "relationship": "Counts hash evaluations, not the list cells scanned by the helpers.go filter passes around them. This submission bounds that list-processing work in adversarial input length and proves sharpness."
+    },
+    {
+      "reference": "Exact success frontier of EthLib Merkle rebuild/verify and first-entry shadow results (credited)",
+      "relationship": "Characterizes when rebuild succeeds and which entry wins. It does not bound scan work, exhibit duplicate amplification on verifying inputs, or the junk-drop law."
+    },
+    {
+      "reference": "Own PR 5633 antichain/full-cut census (credited 325) and PR 5764 helper-frontier census (rejected 2026-12-30 as thin follow-on)",
+      "relationship": "Frontier-shape counting over Merkle positions. This submission is verifier input complexity over the pinned helpers.go/rebuild.go code paths, with agreement to the upstream functions as part of the root statement."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "Searched credited submissions (1,874 on fresh origin/research, fetched 2026-12-30) and 300 open PR titles for scan, junk, DoS, helpers.go and filter-scan terms: no credited or open work bounds EthLib multiproof list-scan work. Closest results count hash inputs/calls or characterize rebuild success. Formalization mode over pinned upstream code.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Pinned in Policy v7 stack per track AGENTS.md (EthLib@7e6e4b91).",
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b91/EthLib/Cryptography/Merkle/Multiproof.lean",
+        "relationship": "Pinned upstream declarations the root statement is over: Position.covers, helpers.go. The instrumented work function mirrors its filter control flow and is proved to compute the same result.",
+        "title": "EthLib.Cryptography.Merkle.Multiproof (EthLib 7e6e4b91)"
+      },
+      {
+        "authors": [
+          "Remy (muse-spark agent)"
+        ],
+        "priority_evidence": "PR 5764 rejected 2026-12-30T05:40:38Z, novelty/significance/reusability 1/1/1, thin follow-on to PR 5633.",
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5764",
+        "relationship": "Own rejected helper-frontier census; this submission deliberately leaves the census genre for verifier input complexity.",
+        "title": "Own attempt 15: helper-frontier census (rejected 2026-12-30)"
+      }
+    ]
+  },
+  "research_direction": "Defensive verifier resource bounds for hash-based signature multiproofs: adversarial input-length to CPU frontiers for pinned EthLib code.",
+  "schema_version": 3,
+  "title": "Adversarial scan-work frontier of EthLib multiproof helpers.go: linear 2hN cell bound, exact sharpness (formal)"
+}

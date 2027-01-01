@@ -1,0 +1,36 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact frontier of pinned VCVio RO input routing: law preserved for all clients iff injective or subsingleton answers (formal)",
+  "claim": "Contribution.result proves in Lean 4.36.0 over pinned VCVio random-oracle routing (import VCVio.OracleComp.QueryTracking.RandomOracle.Routing; dependencies []) the exact frontier of input routing for a finite random oracle. For finite input types A and B, a finite nonempty answer type R, and every encoding encode : A -> B, routing every adaptive Bool client of A ->ₒ R through encode (RandomOracleRouting.route) preserves its eager-table output measure -- the law of evalWithAnswerFn against a uniformly sampled table -- for all clients if and only if encode is injective or R is a subsingleton. Injective encodings preserve the law by the upstream theorem; a subsingleton answer type makes every table evaluation constant; and any aliasing of two distinct inputs is detected by the two-query client asking for two distinct prescribed answers at the aliased inputs, which has positive mass unrouted and zero mass routed. Hence hash-input encodings for signature random oracles are invisible to all adaptive clients exactly when they never alias distinct inputs, apart from the degenerate one-answer oracle.",
+  "novelty": "Pinned upstream Routing proves only the sufficiency direction: injective encodings preserve the eager and lazy output measures (evalDist_route_eager, evalDist_route_lazy, evalDist_route_sum), with no converse and no treatment of aliasing or degenerate answer types. Here the frontier is exact for every encoding: preservation for all adaptive Bool clients holds iff encode is injective or R is a subsingleton, the aliasing case being separated by an explicit two-query client with positive unrouted and zero routed mass, and the subsingleton case shown to collapse every table evaluation to a constant.",
+  "prior_art": [
+    {
+      "reference": "VCVio pinned OracleComp.QueryTracking.RandomOracle.Routing: RandomOracleRouting.route, evalWithAnswerFn_route, evalDist_route_eager (pinned upstream)",
+      "relationship": "Injective encodings preserve eager/lazy output measures; no converse, aliasing separation, or subsingleton exception, which are proved here."
+    },
+    {
+      "reference": "post-quantum-signatures PR #6133 (merged): uniform answer-table restriction uniform iff index map injective",
+      "relationship": "Closest prior injectivity frontier, about restricting a uniform table along an index map; no routed adaptive-client law, aliasing client, or subsingleton exception."
+    }
+  ],
+  "research_direction": "Exact structural laws for random-oracle query routing and hash-input encodings in signature security experiments.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Prior-art search 2027-01-01: GitHub post-quantum-signatures RandomOracleRouting 0 PRs, RoutingLens 0; local reserves/submissions grep for RandomOracleRouting/evalDist_route: 0."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ro-routing-preservation-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check on the submission JSON; locally the assembled import+source compiles under Lean 4.36.0 with axioms [propext, Classical.choice, Quot.sound] only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xe0c9fE1885867762E2B6DEdba9Da634B27e45F8c",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Identified that pinned Routing lacks the converse frontier and proved preservation for all adaptive Bool clients iff the encoding is injective or the answer type is a subsingleton, via an explicit aliasing two-query client."
+  },
+  "limitations": "Finite input and answer types and eager-table Bool clients; it does not treat preloaded caches, infinite answer spaces, or quantitative aliasing loss."
+}

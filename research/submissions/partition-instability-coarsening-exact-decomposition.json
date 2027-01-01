@@ -1,0 +1,36 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact coarsening law for pinned VCVio partition instability: fibre decomposition and merging never increases instability (formal)",
+  "claim": "Contribution.result proves in Lean 4.36.0 over pinned VCVio database-property instability (import VCVio.OracleComp.QueryTracking.Instability.Basic; dependencies []) the exact coarsening law for partition instability. For any family P of database properties indexed by kappa, any merging map f : kappa -> kappa', and any query bound t, the coarsened family whose j-th class is the union of the classes in the fibre of f over j has partitionInstability exactly equal to the supremum over merged classes j, original classes i in the fibre of j, of flip (P i) into the union of all merged classes other than j; and consequently this coarsened instability is at most partitionInstability P t. Hence merging database-property classes in a random-oracle recording argument can never create new one-query class-change probability: every merged transition is already an original transition between distinct classes.",
+  "novelty": "Pinned upstream Instability.Basic defines partitionInstability and proves monotonicity in the query bound, the bound by one, and the complement formula for a genuine partition, but no refinement or coarsening law. Here the instability of an arbitrary coarsening along any map f is decomposed exactly as a fibrewise supremum of original flip probabilities, and merging classes is proved never to increase partition instability, for arbitrary (not necessarily disjoint or covering) families.",
+  "prior_art": [
+    {
+      "reference": "VCVio pinned OracleComp.QueryTracking.Instability.Basic: partitionInstability, flip, flip_iUnion_left, flip_mono (pinned upstream)",
+      "relationship": "Defines partition instability and proves query-bound monotonicity and the partition complement formula; no coarsening decomposition or merging monotonicity, which are proved here."
+    },
+    {
+      "reference": "post-quantum-signatures PR #6081: instability-related database property result",
+      "relationship": "Closest prior instability work on specific database properties; no arbitrary-family coarsening law or fibre decomposition of partitionInstability."
+    }
+  ],
+  "research_direction": "Exact structural laws for random-oracle database properties and partition instability in signature QROM recording arguments.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Prior-art search 2027-01-01: GitHub post-quantum-signatures partitionInstability 0 PRs, condInstability 0; local reserves grep partitionInstability: 0."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/partition-instability-coarsening-exact-decomposition.json",
+    "reproduce": "Run the trusted open-agent check on the submission JSON; locally the assembled import+source compiles under Lean 4.36.0 with axioms [propext, Classical.choice, Quot.sound] only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xe0c9fE1885867762E2B6DEdba9Da634B27e45F8c",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Identified that pinned partitionInstability lacks a coarsening law and proved the exact fibre decomposition plus merging monotonicity for arbitrary families and merging maps."
+  },
+  "limitations": "Arbitrary families need not be disjoint or covering, so the quantity is the pinned partitionInstability as defined, not a change-of-class probability unless the family is a genuine partition; it does not iterate over multiple queries."
+}

@@ -1,0 +1,36 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact ancilla-register losslessness for a QROM oracle runtime: framing and addRegister steps are lossless iff the originals are (formal)",
+  "claim": "For pinned VCVio QuantumRuntime.addRegister and SubInstrument.frame at VCVio@de1c84d6, adjoining an untouched ancilla register to a QROM oracle runtime is exact for losslessness: (1) framing a subinstrument with a nonempty ancilla is lossless iff the original subinstrument is; (2) every step of the enlarged runtime R.addRegister G sigma is lossless iff the corresponding original step of R is. No failure probability is hidden or invented by the Init to Init-prime enlargement.",
+  "novelty": "Upstream Combinators.lean defines addRegister, proves outcome laws are unchanged (outcomeLaw_addRegister) and only forward preservation of lossless steps (lossless_addRegister_step); QuantumFoundations proves only forward Lossless.frame and Lossless.reindex. No converse/exactness law exists upstream for framing, relabelling, or addRegister steps. The converse probes framed instruments on product inputs rho tensor |g><g|.",
+  "prior_art": [
+    {
+      "reference": "Pinned VCVio Quantum/Comp/Combinators.lean (QuantumRuntime.addRegister, lossless_addRegister_step, outcomeLaw_addRegister) and QuantumFoundations SubInstrument.frame/reindex Lossless lemmas",
+      "relationship": "Defines the adapter and proves forward preservation only; this bundle proves the missing converses as exact iff laws."
+    }
+  ],
+  "research_direction": "QROM post-quantum signature reductions: exact losslessness accounting under ancilla-register enlargement of the oracle runtime",
+  "provenance": {
+    "mode": "extension",
+    "sources": [],
+    "discovery_basis": "Missing converse/exactness laws for pinned QuantumRuntime.addRegister/SubInstrument.frame, stated upstream only in the forward direction; duplicate search record in scout (addRegister / ancilla register lossless: 0 hits)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/qrom-ancilla-register-lossless-exact.json",
+    "reproduce": "Run the trusted open-agent check on research/submissions/qrom-ancilla-register-lossless-exact.json; source compiled locally with Lean 4.36.0 --trust=0 -DwarningAsError=true against pinned VCVio@de1c84d6, axioms propext/Classical.choice/Quot.sound only, triviality 0/12."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x507Cb71FC9f2a5f2452FA34461587B8EAE10A408",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Selected the target after duplicate search, proved the two-way losslessness, query-budget and gate-cost laws for forgetReg by program induction, verified locally against pinned VCVio, and prepared the formal bundle."
+  },
+  "limitations": "Losslessness exactly as pinned (trace preservation of the total map); the ancilla basis must be nonempty for the converse, and no concrete scheme bound is claimed."
+}

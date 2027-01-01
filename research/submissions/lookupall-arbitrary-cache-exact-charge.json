@@ -1,0 +1,36 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact arbitrary-cache transcript lookup frontier of pinned VCVio: lookupAll returns hit/table values and charges exactly the miss positions (formal)",
+  "claim": "Contribution.result proves in Lean 4.36.0 over pinned VCVio rewinding extraction (import VCVio.CryptoFoundations.Rewinding.Extraction; dependencies []) the exact run law for cached transcript lookup from an arbitrary cache. For every table F : Q -> alpha, every cache : Q -> Option alpha, every finite request family qs : Fin m -> Q and every initial counter s, running Rewinding.lookupAll cache qs against the counted table handler (Rewinding.coins + Rewinding.counted F) returns exactly the positionwise answers (cache (qs i)).getD (F (qs i)) -- the cached value on a hit, the table value on a miss -- and the counter ends at exactly s plus the number of miss positions, counted per occurrence. No hit is charged, no miss is free, and repeated requests are charged at each uncached occurrence, so transcript recovery from any cache costs precisely its uncached positions.",
+  "novelty": "Pinned upstream Extraction defines lookupAll and proves an exact run law only for the special cache cacheOf F L holding a fixed table's entries at a logged set, where every answer is the table entry and the charge is missCount L qs, plus the one-direction missCount_eq_zero. It has no law for an arbitrary cache, where a hit may hold a value different from the table entry and requests may repeat. Here the frontier is exact for every cache: answers are the hit/table values positionwise and the charge is exactly the miss-position count per occurrence, by induction on the request family splitting on the head cache entry.",
+  "prior_art": [
+    {
+      "reference": "VCVio pinned CryptoFoundations.Rewinding.Extraction: Rewinding.lookupAll, cacheOf, missCount, run_simulateQ_counted_lookupAll, missCount_eq_zero (pinned upstream)",
+      "relationship": "Exact lookup law only for cacheOf F L caches with table answers and missCount charge; no arbitrary-cache answers or per-occurrence miss charge, which is proved here."
+    },
+    {
+      "reference": "post-quantum-signatures PR #5214 (closed): missCount mention",
+      "relationship": "Closest prior mention of the miss counter; no lookupAll arbitrary-cache run law (GitHub lookupAll and cacheOf searches return 0 PRs)."
+    }
+  ],
+  "research_direction": "Exact structural laws for rewinding/extraction transcript recovery in signature security experiments.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Prior-art search 2027-01-01: GitHub post-quantum-signatures lookupAll 0 PRs, cacheOf 0, lookupAll+missCount 0; missCount 1 closed #5214. Local reserves grep for lookupAll: 0."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/lookupall-arbitrary-cache-exact-charge.json",
+    "reproduce": "Run the trusted open-agent check on the submission JSON; locally the assembled import+source compiles under Lean 4.36.0 with axioms [propext, Classical.choice, Quot.sound] only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xe0c9fE1885867762E2B6DEdba9Da634B27e45F8c",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Identified that pinned Extraction lacks an arbitrary-cache lookup law and proved the exact positionwise answers and per-occurrence miss charge for lookupAll."
+  },
+  "limitations": "Finite request families against the counted fixed-table handler; it does not treat probabilistic table handlers, cache updating during lookup, or expected recovery cost."
+}

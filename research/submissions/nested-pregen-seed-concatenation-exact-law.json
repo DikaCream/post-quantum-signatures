@@ -1,0 +1,36 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact composition law for pinned VCVio pregenerated answers: stacked withPregen layers equal one layer with concatenated seed tape (formal)",
+  "claim": "Contribution.result proves in Lean 4.36.0 over pinned VCVio pregenerated oracle answers (import VCVio.OracleComp.QueryTracking.SeededOracle; dependencies []) the exact composition law for stacked pregeneration. For any oracle implementation so in any lawful monad, any adaptive computation oa, and any two seed tapes s1 (outer) and s2 (inner), running oa under two nested QueryImpl.withPregen layers and concatenating the two remaining seed tapes pointwise gives exactly the run of oa under a single withPregen layer whose seed tape is the pointwise concatenation s1 t ++ s2 t, with the same output and the same remaining tape. Hence splitting a presampled random-oracle tape across two pregeneration layers neither reorders, duplicates, nor drops answers, for arbitrary adaptive clients.",
+  "novelty": "Pinned upstream SeededOracle defines withPregen and proves the single-step seed-hit/seed-miss equations, query-bound transfer through one layer, and that a uniformly generated seed preserves the output law, but no composition law for stacked layers. Here two nested pregeneration layers are proved exactly equal, as a whole adaptive run including final remaining tape, to one layer with the concatenated tape, for every implementation, computation and pair of tapes.",
+  "prior_art": [
+    {
+      "reference": "VCVio pinned OracleComp.QueryTracking.SeededOracle: QueryImpl.withPregen, withPregen_run_cons, withPregen_run_nil (pinned upstream)",
+      "relationship": "Defines pregenerated answers and proves one-step hit/miss and bound transfer; no nesting or tape-concatenation law, which is proved here."
+    },
+    {
+      "reference": "post-quantum-signatures PR #4388: seeded/caching oracle order defect",
+      "relationship": "Closest prior seeded-oracle work, on seed-first versus cache-first consistency; it does not address stacking two pregeneration layers or concatenating their tapes."
+    }
+  ],
+  "research_direction": "Exact structural laws for presampled and pregenerated random-oracle answers in signature QROM recording and extraction arguments.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Prior-art search 2027-01-01: GitHub post-quantum-signatures withPregen 1 closed PR #4388 (seed/cache order, different family); local reserves grep withPregen: 0."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/nested-pregen-seed-concatenation-exact-law.json",
+    "reproduce": "Run the trusted open-agent check on the submission JSON; locally the assembled import+source compiles under Lean 4.36.0 with axioms [propext, Quot.sound] only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xe0c9fE1885867762E2B6DEdba9Da634B27e45F8c",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Identified that pinned withPregen lacks a composition law and proved stacked pregeneration layers equal a single layer with pointwise concatenated seed tape, including the exact remaining tape."
+  },
+  "limitations": "The equality is for the pregeneration layers themselves over a common underlying implementation; it does not by itself give a distribution law, which still needs the tapes to be sampled as fresh answers, and it does not cover interleaving a caching layer between the two pregeneration layers."
+}

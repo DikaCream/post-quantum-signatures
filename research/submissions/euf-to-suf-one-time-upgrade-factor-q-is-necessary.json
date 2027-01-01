@@ -1,0 +1,64 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "EUF-to-SUF upgrade by one-time signatures (#962): its factor Q is necessary, Q requests win w.p. >= Q/(Q+2^k) against weak one-time keys (formal)",
+  "claim": "Proves SufNec.result in Lean 4.36.0 over the pinned Statement.SufCma (leanEthereum/leanVM@b813e679), with credited #962 as the one dependency: the loss of log2 Q + 1 bits in #962's EUF-CMA to SUF-CMA upgrade by one-time signatures (sufScheme B O), which its record lists as 'not shown tight', is necessary up to one bit. For any B, O, pairReq, toO, mkFB, mkFO with #962's hypotheses (permutation costs KB, SB, KO, SO; injective pairReq and toO; B's winning condition true on every forgery whose request B never signed, O's on every forgery its signer did not return), B correct under every fixed permutation, n + 1 = 2^k, Q distinct messages m0 :: ms and two distinct one-time signatures t0 != t1, there is a one-time scheme W (O whose key is flagged weak with probability 2^-k; the flag is in the public key; a weak key accepts every forgery) such that: (1) if O is StronglyUnforgeable for one signature with slack and bits, k <= bits, so is W with slack + 2^(bits-k), and W's key generation costs at most KO calls, so W meets #962's security and key-cost hypotheses (its signer and winning condition are O's); (2) #962's bound for sufScheme B W: if B is StronglyUnforgeable up to Q <= 2^c signatures and O for one, both with bits >= max(c+1, k), then sufScheme B W is StronglyUnforgeable up to Q signatures with bits - (c+1) bits and slack slackB + slackO + 2^(bits-k) + KB + Q(KO+SB+SO); (3) an adversary with no permutation call and Q signing requests wins the pinned forgeryGame of sufScheme B W with probability at least Q/(Q+2^k). It signs each message once and, at the first answer (vk, s, t) under a weak key, returns the same message, vk and s with the other of t0, t1: a strong forgery on a signed message. Reading (arithmetic, not a Lean clause): at q = 0 with small slacks (2) is about 2Q 2^-k for Q = 2^c and (3) about Q 2^-k, so no proof from #962's hypotheses removes the factor Q. Game and model: Statement/SufCma.lean lines 31-92, Statement/RandomPermutation.lean lines 97-115.",
+  "novelty": "New: (1) the first lower bound in #962's game: the factor Q of its bound cannot be removed. (2) The winning forgery is a strong forgery in the one-time part (same message and base signature, new one-time signature), the kind the upgrade exists to exclude; the proof needs distinct requests (the forged message occurs once in the transcript), a second one-time signature, and a hit bound over requests for different messages. Against #5728 (dhozil, credited, the same question for #975's online/offline scheme): there B signs only the one-time key and #5728 replays an answer on a new message; in #962 B signs the pair (message, key), so that replay does not verify. Reused: copied with attribution from #5728's source, the flagged scheme, its one-time security lemma, the coin and hit-probability lemmas; from #962 by name, sufScheme, its theorem (the upper bound) and the fixed-permutation lemmas MultiKey.eager, fixedImpl, implW1; its union-bound lemma bind_le_add is copied.",
+  "limitations": "The scheme W is artificial (its weakness is a public flag); nothing is said against leanXMSS, leanSPHINCS or WOTS+C. The match is up to one bit (Q/(Q+2^k) against about 2Q 2^-k) and #962's slack terms; comparing (2) and (3) is arithmetic. B must be correct under every fixed permutation, the message type must hold Q distinct messages and O's signatures two values (with a single signature value the strong forgeries used here do not exist). Classical adversaries; Keccak-f[1600] is modelled as a random permutation, as in #962.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/962",
+      "relationship": "misaka-eth, credited: the upgrade and its log2 Q + 1 bit loss, shown necessary here. Dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5728",
+      "relationship": "dhozil, credited: the same weak one-time scheme for #975's online/offline loss; flagged scheme and lemmas copied."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1568",
+      "relationship": "brilliantnodes, credited: weak keys show #532's factor N necessary (our #5454, #5705, #5857 likewise). Nothing used."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean#L31-L92",
+      "relationship": "The pinned SUF-CMA game, imported unchanged."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/RandomPermutation.lean#L97-L115",
+      "relationship": "The pinned lazy random permutation model."
+    }
+  ],
+  "research_direction": "Security reductions for the pinned hash-based SUF-CMA games: matching lower bounds that show where proved losses are tight",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/962",
+        "title": "EUF-CMA plus one-time signatures gives SUF-CMA in leanVM's random-permutation game: a fresh one-time key per signature costs log2 Q + 1 bits (formal)",
+        "authors": [
+          "misaka-eth"
+        ],
+        "relationship": "Base record; the loss named in its limitations is shown necessary.",
+        "priority_evidence": "Credited record euf-to-suf-one-time-signature-upgrade."
+      }
+    ],
+    "discovery_basis": "Records and PRs of every state up to #6188 searched 2027-01-01 (962, sufScheme, EUF to SUF, one-time, weak, necessary): no lower bound for #962's game."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/euf-to-suf-one-time-upgrade-factor-q-is-necessary.json",
+    "reproduce": "pnp check research/submissions/euf-to-suf-one-time-upgrade-factor-q-is-necessary.json --lean; selected theorem SufNec.result."
+  },
+  "dependencies": [
+    {
+      "id": "pr-962-e8033ad4adee-9360997e61c1",
+      "use": "sufScheme states the game; SufUpgrade.result gives the upper bound; MultiKey.eager, fixedImpl, implW1 and the query-cost lemmas carry the proof.",
+      "importance": "Essential: the result is about its scheme, game and loss."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xa61c1b753b6Fd9542790f8991fF8f8a93d56173b",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "A Claude Opus agent working for the submitter proved the bound in Lean."
+  }
+}

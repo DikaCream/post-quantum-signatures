@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Hash-disclosure capacity frontier for OptimalOTS DAG schemes: exactly 21 disclosed hash nodes saturate the signature budget (formal)",
+  "claim": "For the pinned OptimalOTS.Dag.Graph/Scheme (OptimalOTS@8b140a99): every hash node has length hashBits = 256 and every disclosure set satisfies revealBits + nonceBits <= maxSignatureBits, i.e. revealBits <= 5376 = 21*256 exactly. (1) Any set T of hash nodes inside a disclosure set satisfies 256*T.card <= revealBits and T.card <= 21; T.card = 21 forces revealBits = 5376 and every other disclosed node to have length zero. (2) Sharp chain spectrum: for every k <= 21 there is a scheme of size k+2 and keygenCost k+1 disclosing exactly k hash nodes with revealBits = 256*k and verifyCost = idxCost + 1 at every index; k = 21 saturates the signature budget exactly (5376 + 128 = 5504). (3) Deterministic contrast: for every m <= 5376 there is a scheme disclosing one deterministic node of length m with revealBits = m and verifyCost = idxCost + blockCost m and keygenCost = blockCost m, filling the same budget continuously (m = 5376 gives blockCost 11). (4) Twenty-two disclosed hash nodes are impossible in any scheme, and budget saturation holds exactly at revealBits = 5376. Hash disclosure capacity is therefore exactly 21 nodes, quantised in 256-bit steps, while deterministic disclosure fills the identical budget bit by bit. No parameter tuple is claimed and no FORS predicate is used.",
+  "novelty": "Searched 2027-01-02, GitHub PRs (open+closed+merged) in MuncleUscles/post-quantum-signatures: 'hash disclosure capacity' finds only PR #6220, this contributor's own earlier submission of the same result, closed proof-invalid (isolated verifier rejected a simp-generated congruence declaration outside the bundle namespace) before any merit judgement, so it is not prior art against this corrected resubmission; 'disclosed hash nodes optimalots' 0, 'maxSignatureBits disclosure' 0, exact v2 slug 0; search validated by 'evaluated cardinality frontier' finding merged PR #6171. Distinct-cut capacity (#5051) bounds distinct disclosure sets, minimum disclosure for prescribed hash sets (#5300) is a whole-word lower-bound problem, reveal-cost barrier (#6117) prices disclosed parents through nodeCost, reached disclosure normal form (#2597) minimises a cut with the same evaluated set, and evaluated-cardinality (#6171) separates touched-node count from hash work; none bounds the number of hash nodes inside a disclosure set against the signature budget with the exact 21-node saturation and deterministic continuum contrast.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #5051 Exact distinct-cut capacity for OptimalOTS DAG schemes (merged)",
+      "relationship": "Bounds the number of distinct disclosure sets by 2^(size-1) with a 116-node injective scheme; here the quantity is hash nodes inside one disclosure set against maxSignatureBits, capped at exactly 21."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #6117 Reveal-cost barrier frontier for OptimalOTS DAG schemes (closed)",
+      "relationship": "Disclosed parents cap node cost at 11 with exact reveal spectra; here disclosed hash nodes themselves are counted, 256 bits each, against the 5376-bit reveal budget."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #6171 Evaluated-cardinality frontier for OptimalOTS DAG schemes (merged)",
+      "relationship": "Separates evaluated-set cardinality from reconstructCost; here disclosure-set hash cardinality is bounded and saturated, with no evaluated-cardinality claim."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #6220 Hash-disclosure capacity frontier for OptimalOTS DAG schemes (closed, proof-invalid)",
+      "relationship": "This contributor's own earlier submission of the identical statement, closed invalid because simp synthesised OptimalOTS.Dag.NodeKind.hash.congr_simp outside the bundle namespace; never judged on merit. This v2 resubmission proves the same statement with explicit dite_eq_left/dite_eq_right unfolding lemmas so no congr_simp declaration is referenced."
+    }
+  ],
+  "research_direction": "OptimalOTS DAG hash-disclosure capacity frontier: exactly 21 disclosed hash nodes saturate the signature budget, deterministic disclosure fills it continuously",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/ots.golf-dev/blob/8b140a99/formal/OptimalOTS/Dag.lean",
+        "title": "The DAG signature contract (OptimalOTS.Dag)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Pinned Graph/Visited/evaluated/reconstructCost/nodeCost/keygenCost/revealBits/Scheme/verifyCost quantified over; no proof taken from it.",
+        "priority_evidence": "OptimalOTS@8b140a99 is the pin named in merged track submissions at search time 2027-01-01 (Lean 4.36.0)."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/ots.golf-dev/blob/8b140a99/formal/OptimalOTS/Model.lean",
+        "title": "OptimalOTS model constants and query cost",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Pinned hashBits/blockBits/blockCost/maxSignatureBits/keygenBudget constants used in the capacity bound and spectra.",
+        "priority_evidence": "Same OptimalOTS@8b140a99 pin as the Dag contract."
+      }
+    ],
+    "discovery_basis": "Searched 2027-01-02 GitHub PRs (no rival for this concept; see novelty) and audited the local bench against merged/rejected/submitted families. Proof: hash nodes have length 256 by kind case split, subset-sum bound against revealBits <= 5376 from reveal_le with equality forcing zero-length remainder, a hash-chain witness disclosing exactly k hash nodes below a hash root (visited cases show reconstruction pays only the root), and a single deterministic-node witness of length m below a hash root paying blockCost m. Resubmission of PR #6220 (closed proof-invalid, unjudged on merit): the proof no longer uses simp to unfold the witness kind functions where simp would normalise the parent index inside the NodeKind.hash constructor and synthesise NodeKind.hash.congr_simp outside the bundle namespace; explicit dite_eq_left/dite_eq_right unfolding lemmas in the Contribution namespace replace those simp calls, and a local proof-term audit confirms no congr_simp declaration is referenced. Exact-import compile against a structural OptimalOTS.Dag shim with the true blockCost = max 1 ceil(n/512) and triviality probe run 2027-01-02. Statement kept slim after the #5992 canonical-size rejection."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/optimalots-dag-hash-disclosure-capacity-frontier-v2.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/optimalots-dag-hash-disclosure-capacity-frontier-v2.json --lean, or the hosted preflight on the PR for the 6-checker verification."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x65ba277cC12aE05035f28F285C969714f00c6474",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Statement selection, Lean proof, duplicate search and packaging by the contributor agent for this wallet; no other contributor work claimed."
+  },
+  "limitations": "Disclosure-capacity counting only: no forgery/security bound. The 21-node cap counts hash nodes inside one disclosure set; total hash nodes in the graph and deterministic disclosed length are bounded only through the same reveal budget, as the spectra show. Saturation characterisation is for the pinned constants hashBits = 256, nonceBits = 128, maxSignatureBits = 5504."
+}

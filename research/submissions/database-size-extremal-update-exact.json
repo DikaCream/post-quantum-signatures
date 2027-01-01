@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Compressed-oracle database size exact: zero iff empty, full iff total table, room iff empty cell, one-cell update accounting (formal)",
+  "claim": "For pinned VCVio Quantum.Database / Quantum.Database.size (VCVio@de1c84d6, Quantum/Oracle/Compressed/Basic.lean, ePrint 2025/2166 §4.3): (1) D.size = 0 iff D = Database.empty; (2) D.size = Fintype.card X iff some H has Database.ofFun H = D; (3) D.size < Fintype.card X iff some cell is none, and 0 < D.size iff some cell is some y; (4) Database.size (Function.update D x u) + (D x).isSome.toNat = D.size + u.isSome.toNat.",
+  "novelty": "Upstream Basic.lean defines Database.size as the number of recorded cells of the compressed-oracle database and proves size_empty, one-sided size_update_le and ncard_support_eq_size, but states no converse for size zero, no fullness criterion (size = card X iff the database tabulates a total function), no strict-room/positivity criteria, and no exact one-cell update accounting. Scout 2027-01-02 on MuncleUscles/post-quantum-signatures merged+open+closed, plain phrases: slug 0, 'database size update exact' 0; 'Database size compressed oracle'/'Quantum Database size' only truncated-oracle/support/instability neighbours (#4683/#5087 merged, #3586 closed unmerged) with no extremal size classification. Dead loci rotated away from this run: FirstSuccess indexed first-accepting (#2682 merged) and IndexedChain findMerge/findCut least-merge (#2702 merged).",
+  "prior_art": [
+    {
+      "reference": "Pinned VCVio Quantum/Oracle/Compressed/Basic.lean (Quantum.Database, Quantum.Database.size, size_empty, size_update_le, exists_ofFun_eq) at VCVio@de1c84d6",
+      "relationship": "Upstream anchor: compressed-oracle database and its recorded-cell count, used in checked-read/truncation size < t support bounds; extremal, room/positivity and exact update laws are proved here. Special update cases also appear upstream in CommutatorBound/CommutatorSharp (size_update_some_of_eq_none, size_eq_size_update_none_add_one); the general indicator accounting equation here covers all four occupancy cases at once."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4683",
+      "relationship": "Merged truncated/compressed-oracle agreement on size-at-most-n support; distinct topic, no extremal classification of Database.size."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5087",
+      "relationship": "Merged truncated compressed oracle invisibility up to t queries; distinct topic, no size-zero/full/room iff laws."
+    }
+  ],
+  "research_direction": "QROM compressed oracle (§4.3): exact recorded-cell accounting for database size support conditions",
+  "provenance": {
+    "mode": "extension",
+    "sources": [],
+    "discovery_basis": "Missing extremal/room/update laws for pinned Quantum.Database.size, whose size < t form is the support condition in checked-read and truncation bounds; scout 2027-01-02 as in novelty. Avoided families: FirstSuccess first-accepting (merged #2682), IndexedChain findMerge/findCut (merged #2702), QROM lossless/pinch/vc-query/multi-extractor/me-errors/TpDCode/TpIC active families."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/database-size-extremal-update-exact.json",
+    "reproduce": "Lean 4.36.0 --trust=0 -DwarningAsError=true on the artifact source with import VCVio.Quantum.Oracle.Compressed.Basic against pinned VCVio@de1c84d6; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x507Cb71FC9f2a5f2452FA34461587B8EAE10A408",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Exact extremal, room/positivity and one-cell update accounting laws for Quantum.Database.size: size zero iff empty, full size iff total-function table, strict room iff an empty cell, positivity iff a filled cell, and update size change equals the occupancy-indicator difference."
+  },
+  "limitations": "Database-size laws exactly as pinned; no compressed-oracle indistinguishability, truncation or extraction bound is claimed."
+}

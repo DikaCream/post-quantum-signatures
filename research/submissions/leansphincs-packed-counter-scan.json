@@ -1,0 +1,101 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Test leanSPHINCS WOTS+C counters in two output words and decode only the winning trial",
+  "claim": "PackedScan.result gives a concrete replacement for the pinned WOTS+C search in every lawful monad. Prepare the padded state once per signing call. Replace lane 8 with the counter in big-endian byte order and the first padding delimiter. Call the given permutation and test the target sum by five rounds of masked additions per output word. Only on success assemble the digest and read the 64 digits in signing order.\n\nFor all pairs of 64-bit words the computed score is the exact native digit sum. For every counter the trial agrees with Verification.encode. The theorem specifies the loop by its zero and successor equations and proves agreement with KeyGenerationAndSigning.otsSignFrom at every budget and start and with otsSign at the full 2^32 bound. This includes exhaustion, the selected counter, every opened chain value and any effects of the supplied backend.",
+  "novelty": "The pinned Rust signer already shares a prefix hasher. Its codeword test still splits the digest into 64 digits before checking their sum. Here the failed path stays entirely in words after permutation. Two-bit fields merge into nibbles, then bytes and successively wider fields. A no-carry argument covers the actual UInt64 masks, shifts and additions. Reversing the four digit positions within each byte preserves the score, while the winning decode retains native FIPS ordering. A separate input proof reconciles the big-endian counter, the little-endian state and the two padding bytes. Together they justify replacing the signer loop without changing the order or number of calls. This is complementary to #6113 on public chains and independent of #6305 on shared signing trees.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/6113",
+      "relationship": "Uses digest lanes to advance three fixed steps on the public leaf chains. This loop handles a variable number of WOTS+C encoding trials, changes a big-endian counter in the input and reduces two output lanes to decide whether to stop."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3089",
+      "relationship": "Proves parity and count identities after digit decoding. This implementation works directly on two raw UInt64 values. Each integer addition is proved to preserve the neighboring packed fields."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1532",
+      "relationship": "Counts the admissible inputs of the 128-bit pinned decoder. This result implements its exact sum test before decoding and proves the resulting counter loop agrees with the signer. No distributional premise is needed."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5491",
+      "relationship": "Characterizes wrap and period of the original counter routine. The replacement loop preserves the full effectful computation even at arbitrary starts and search lengths."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/959",
+      "relationship": "Gives exact Keccak-f counts for the pinned signer. Our change preserves the permutation calls and reduces the data conversion and digit work around those calls."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/6305",
+      "relationship": "Shares trees between rows under a single expanded signing key. The present loop applies inside any one OTS call, including signing just one message with no reuse."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/crates/lean_sphincs/src/wots.rs#L68-L102",
+      "relationship": "The pinned Rust signer already prepares the prefix once. It finalizes a cloned hasher and decodes all 64 chunks per counter. Here a prepared state needs one word patched per trial and digit decoding happens only on success."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean#L733-L750",
+      "relationship": "The proof directly imports the pinned definitions of otsSignFrom and otsSign. The byte-level encode specification and base2bDigits are in the same module."
+    }
+  ],
+  "research_direction": "Eliminate rejected-trial digit decoding in the pinned leanSPHINCS WOTS+C signer.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/6113",
+        "title": "Pinned leanSPHINCS WOTS public-leaf generation via lane-resident full chains",
+        "authors": [
+          "DikaCream"
+        ],
+        "relationship": "Uses digest lanes to advance three fixed steps on the public leaf chains. This loop handles a variable number of WOTS+C encoding trials, changes a big-endian counter in the input and reduces two output lanes to decide whether to stop.",
+        "priority_evidence": "Credited proof pr-6113-35786f8c9523-6ecb9f299a35."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3089",
+        "title": "leanSPHINCS/leanXMSS WOTS+C bit-plane parity frontier exact: low count even at target 128, odd at 133, all points attained",
+        "authors": [
+          "velovic6488713-hash"
+        ],
+        "relationship": "Proves parity and count identities after digit decoding. This implementation works directly on two raw UInt64 values. Each integer addition is proved to preserve the neighboring packed fields.",
+        "priority_evidence": "Credited proof pr-3089-5ae725ce6708-778f942be388."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1532",
+        "title": "Pinned leanSPHINCS WOTS+C counter search: base_2b is a bijection, exactly 2^114.16 digests decode, 1 in 14,670.37 trials passes, cap failure <= 2^-422317",
+        "authors": [
+          "filipmm"
+        ],
+        "relationship": "Counts the admissible inputs of the 128-bit pinned decoder. This result implements its exact sum test before decoding and proves the resulting counter loop agrees with the signer. No distributional premise is needed.",
+        "priority_evidence": "Credited proof pr-1532-428687c48585-fd3bee9921ad."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5491",
+        "title": "leanSPHINCS WOTS+C counter search wraps and saturates at one period: deployed attempt limit is exactly the saturation point (formal)",
+        "authors": [
+          "alimranfarabi"
+        ],
+        "relationship": "Characterizes wrap and period of the original counter routine. The replacement loop preserves the full effectful computation even at arbitrary starts and search lengths.",
+        "priority_evidence": "Credited proof pr-5491-d507c334b33e-7e75382e04eb."
+      }
+    ],
+    "discovery_basis": "Compared the live open titles and recent credited ledger with the ETHPQ bricks. Searched the local research branch for prior packed scores, lane staging, encoding and counter results. Read the pinned Lean source and Rust wots.rs at b813e679. The comparison may miss concurrent submissions."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-packed-counter-scan.json",
+    "reproduce": "Run pnp check research/submissions/leansphincs-packed-counter-scan.json --lean with the pinned post-quantum-signatures Policy v7 environment on Lean 4.36.0. Check PackedScan.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x64Fd8122a56C09a6219C515d9261817D31E97Dd6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Developed with Codex. Designed and proved the packed score, one-word counter update, byte and digit equivalences and replacement of the effectful bounded signer. Uses the pinned definitions directly with no imported ledger artifact."
+  },
+  "limitations": "Pinned 16-byte leanSPHINCS only. The theorem concerns Lean computations. It gives no statement about compiled Rust code, allocation, execution time or security. Keccak calls are unchanged. Digest assembly and the native digit map remain on the winning path.\n\nContext for successful pinned signing from the secret seed is (7740 bytes, 491 verifier Keccak-256 calls, 309600 gas under the track formula, 470574+c0+c1+c2 signing Keccak-256 calls, both q_s=2^16 and 2^20), with zero-based winning counters. The corresponding Keccak-f counts are 515 and 481329+c0+c1+c2. These counts are explanatory. The 24-tree FORS is uncompressed, neither risk predicate is assumed and no query security is inferred."
+}

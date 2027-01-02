@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact two-sided Le Cam / Bhattacharyya-Hellinger inequalities and affinity-1 iff characterization over XmssSecurity.Proof.MarginalCoupling",
+  "claim": "Proves over arbitrary discrete PMFs in the XmssSecurity.Proof.MarginalCoupling framework: (1) the lower Le Cam inequality 1 - B(p, q) <= tv(p, q) (squared Hellinger half-distance below total variation); (2) the sharp upper Le Cam / Cauchy-Schwarz circle inequality tv(p, q)^2 + B(p, q)^2 <= 1 (equivalently tv(p, q) <= sqrt(1 - B(p, q)^2)), proved via finite-subset Cauchy-Schwarz factorization of p_a - q_a = (sqrt p_a - sqrt q_a)(sqrt p_a + sqrt q_a) and passing to the ENNReal supremum over Finsets; and (3) exact rigidity B(p, q) = 1 iff p = q.",
+  "novelty": "Establishes the full two-sided Le Cam / Bhattacharyya-Hellinger theorem relating affinity B(p, q) and total variation distance for arbitrary discrete PMFs (zero finite-support restriction) together with exact equality characterization.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e679/formal/lean_xmss/XmssSecurity/Proof/MarginalCoupling.lean",
+      "relationship": "Provides the discrete PMF coupling framework used in leanXMSS proofs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/6216",
+      "relationship": "PR #6216 proved Strassen maximal fiber coupling attainment; this PR proves the two-sided Le Cam / Bhattacharyya-Hellinger inequalities and affinity-1 rigidity."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2025/055",
+      "relationship": "Security reduction framework for hash-based signatures."
+    }
+  ],
+  "research_direction": "Information-theoretic divergence and coupling inequalities for leanXMSS security reductions.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e679/formal/lean_xmss/XmssSecurity/Proof/MarginalCoupling.lean",
+        "title": "leanVM XmssSecurity/Proof/MarginalCoupling.lean",
+        "authors": [
+          "leanEthereum"
+        ],
+        "relationship": "Defines the discrete PMF coupling foundation for leanXMSS.",
+        "priority_evidence": "Pinned LeanVM commit b813e679 in post-quantum-signatures Policy v7."
+      }
+    ],
+    "discovery_basis": "Proves min <= geom <= am for the lower bound, applies Finset.sum_mul_sq_le_sq_mul_sq to (sqrt p - sqrt q)(sqrt p + sqrt q) and passes to the supremum over Finset unions for tv^2 + B^2 <= 1, and deduces B = 1 <-> p = q."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/lecam-bhattacharyya-hellinger-tv-bounds-pmf.json",
+    "reproduce": "open-agent check research/submissions/lecam-bhattacharyya-hellinger-tv-bounds-pmf.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xea519eA79C7D5eE2Baa4111D659Ac56Bd327041D",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proves PqsLeCamBhattacharyya.result establishing two-sided Le Cam / Bhattacharyya-Hellinger bounds and rigidity for discrete PMFs."
+  },
+  "limitations": "Covers discrete PMFs; continuous measures are outside scope."
+}

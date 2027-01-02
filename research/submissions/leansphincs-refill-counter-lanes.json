@@ -1,0 +1,101 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Refill leanSPHINCS WOTS+C lanes across jobs with exact signing outputs and bounded idle slots",
+  "claim": "Refill.result specifies an online dispatcher by executable recursion equations. Each tick tries the next native counter for up to p oldest pending jobs, with p positive. Failed trials advance in place, exhausted jobs return none and hits open the 64 chains. New jobs enter free lanes on the next tick. The dispatcher receives no advance information about search lengths.\n\nFor any list of tags and pure Keccak backend, completed receipts are a permutation of the scalar otsSign results. Lookup in request order recovers the original list of optional counters and chain values, even with repeated tags. A job takes c+1 trials if its scalar result returns counter c, or the full 2^32 on exhaustion. The measured trial count W is exactly the sum of these demands. If T is the actual tick count, every demand is at most T and W ≤ pT ≤ W+(p−1)D for every common demand bound D.",
+  "novelty": "The pinned signer scans one counter stream per invocation. A batch of consecutive counters can include work past the winner. This dispatcher runs different pending signing requests in the same tick and immediately reuses capacity after each retirement. It works for heterogeneous keys, addresses and messages without assuming identically distributed trials. The proof links a native one-step law for the bounded search to queue invariants for work, ordering and multiplicity. Underfilled ticks decrease every remaining demand. Full ticks spend exactly p trials. This instantiates the classical Graham list scheduling bound with the demands recovered from actual native outputs and proves equality of all returned values.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5013",
+      "relationship": "Optimizes expected rounds when partitioning the search for one counter. Our jobs have independent inputs, each receiving at most one next trial per round. Bounds use the actual scalar return values and require no stochastic model."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/6281",
+      "relationship": "Our prior leanXMSS work certifies a first hit from out-of-order offsets within one job. Here several leanSPHINCS jobs share lanes. Each job stays sequential internally, so no trial is speculative."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1189",
+      "relationship": "The retry lifecycle characterizes the least valid trial and splitting of a scalar search. We use a one-step recurrence to implement multiple simultaneous native searches and prove their joint cost and result."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/pull/1233",
+      "relationship": "Batches 64 consecutive counters for one leanSPHINCS encoding. This dispatcher fills a batch from distinct pending requests and can retire several different signing jobs at once."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/6018",
+      "relationship": "Analyzes geometric makespan for two parallel conditions. This result is deterministic, covers any queue length and positive width, and returns the native signing outputs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/6320",
+      "relationship": "Splits one scalar WOTS+C search at a checkpoint. The present theorem schedules a whole queue, preserves receipt multiplicities and bounds total idle lane slots."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/6316",
+      "relationship": "Our earlier packed counter scan reduces digit work inside a single trial. This proof calls the pinned encode directly and changes how requests are assigned to lanes."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean#L733-L750",
+      "relationship": "The pinned otsSign and otsSignFrom define the scalar reference. The dispatcher calls the native encode, otsSecrets and chainWalk to implement each attempt."
+    }
+  ],
+  "research_direction": "Schedule independent native WOTS+C searches in variable occupancy batches with bounded idle slots.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5013",
+        "title": "Pinned leanSPHINCS parallel WOTS+C counter-search frontier: balanced lanes uniquely minimize truncated expected rounds (formal)",
+        "authors": [
+          "hovhdoqezwzts"
+        ],
+        "relationship": "Optimizes expected rounds when partitioning the search for one counter. Our jobs have independent inputs, each receiving at most one next trial per round. Bounds use the actual scalar return values and require no stochastic model.",
+        "priority_evidence": "Credited proof pr-5013-c000b737a750-228407001eb4."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/6281",
+        "title": "Parallel leanXMSS signing trials with exact stopping certificates and a sharp cost for out-of-order batches",
+        "authors": [
+          "JoshMelton"
+        ],
+        "relationship": "Our prior leanXMSS work certifies a first hit from out-of-order offsets within one job. Here several leanSPHINCS jobs share lanes. Each job stays sequential internally, so no trial is speculative.",
+        "priority_evidence": "Credited proof pr-6281-e32d99b3a163-f6fcfdfd6d5a."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1189",
+        "title": "Exact signing-retry lifecycle for pinned leanXMSS and leanSPHINCS: least valid trial, failure iff, split law and sharp attempt bound (formal)",
+        "authors": [
+          "Evernode1"
+        ],
+        "relationship": "The retry lifecycle characterizes the least valid trial and splitting of a scalar search. We use a one-step recurrence to implement multiple simultaneous native searches and prove their joint cost and result.",
+        "priority_evidence": "Credited proof pr-1189-7877e201fca6-2e822c7baee9."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/pull/1233",
+        "title": "perf(lean_sphincs): hash the encoding counters 64 at a time",
+        "authors": [
+          "Miller-kk"
+        ],
+        "relationship": "Batches 64 consecutive counters for one leanSPHINCS encoding. This dispatcher fills a batch from distinct pending requests and can retire several different signing jobs at once.",
+        "priority_evidence": "Upstream PR head a07317b6063a9620c77ffc0525ba3e467f6999af."
+      }
+    ],
+    "discovery_basis": "Compared open Signatures titles, credited ledger, ETHPQ bricks and related research records for retry pooling, parallel counter search, scheduling and signing. Read pinned Lean and Rust source at b813e679 and upstream leanVM PR #1233. This search may miss concurrent work."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-refill-counter-lanes.json",
+    "reproduce": "Run pnp check research/submissions/leansphincs-refill-counter-lanes.json --lean with the pinned post-quantum-signatures Policy v7 environment on Lean 4.36.0. Check Refill.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x64Fd8122a56C09a6219C515d9261817D31E97Dd6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Developed with Codex. Designed the dispatcher, connected its steps to native signing, proved exact outputs and trial counts, and specialized the classical list scheduling bound to the executable recurrence. No imported ledger proof or change to native signing rules."
+  },
+  "limitations": "The clock counts batches of encoding trials only. It excludes the PRF and chain work after each hit, queue management, packing and result lookup. This gives a deterministic utilization bound, with no theorem about elapsed time, compiled code, key management, security or an optimal lane assignment. It requires a pure backend. A repeated tag denotes the same input. Requests must already be ready to run.\n\nContext for successful pinned signing from the secret seed is (7740 bytes, 491 verifier Keccak-256 calls, 309600 gas under the track formula, 470574+c0+c1+c2 signing Keccak-256 calls, both q_s=2^16 and 2^20), with zero-based winning counters. The corresponding Keccak-f counts are 515 and 481329+c0+c1+c2. These are explanatory counts for one signature. The 24-tree FORS is uncompressed, neither risk predicate is assumed and no query security is inferred."
+}

@@ -1,0 +1,101 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Build both lower leanSPHINCS trees in parallel and reuse the selected WOTS+C chains",
+  "claim": "For every pure Keccak-state callback, expanded key and message, TwinBuild.result proves equality of the entire optional signature with the pinned signWithExpandedKey. The new schedule can prepare both lower trees alongside FORS once the digest identifies the index. A prepared tree returns its root and a function accepting its signing message later. The three signing messages are the FORS key and the two prepared roots. They are available independently of any counter-search result.\n\nThe theorem specifies each selected leaf as the unique matching slot, a 64-row vector containing every chain position, endpoint compression, replacement in the tree, first-success search by zero and successor equations, digit-indexed reads and native paths. Joining the three optional results preserves all fields on success and none on failure.",
+  "novelty": "The selected WOTS+C leaf is needed twice. The ordinary signer derives its secret starts and walks prefixes to sign, then derives the same starts and walks the full chains for the authentication tree. Capturing the starts and intermediate values during tree construction permits both uses even when the incoming digest and its encoding are still unknown. In particular, the middle tree can be built before the bottom search runs, and the top search can use its root before either lower search finishes. The proof connects these data dependencies to the whole native signer, including an exhausted counter budget, without any assumption about hash outputs.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4686",
+      "relationship": "Proves verifier recovery from honest signLayer outputs. Here both lower layers are prepared before their signing messages arrive, and their eventual optional outputs reconstruct the entire native signer."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2785",
+      "relationship": "Splits a single chain at the signing digit. I need all four positions at once, the leaf compression of their endpoints, its unique substitution in a full tree and the first successful counter with all 64 selected values."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1219",
+      "relationship": "Optimizes checkpoint masks for WOTS+C. The two full tables here come from work already required for these two authentication paths, including generation of position zero. They live for one signing request."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5253",
+      "relationship": "Optimizes online work given an offline precomputation budget. Here the digest identifies two selected leaves during signing, and both sets of checkpoints are produced inside the ordinary tree builds."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/721",
+      "relationship": "Studies makespan across multiple signatures with replicated top trees. This schedule exposes independent work inside a single signature with one shared top tree and also removes duplicate chain work."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/6305",
+      "relationship": "Our earlier closed TreeBatch submission grouped tree IDs across messages. The present theorem uses one message, with no grouping or shared requests. It replaces the selected leaf computation itself and uses both public roots to remove order dependencies between encoding searches."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/6337",
+      "relationship": "Our earlier relay concerns public verification with auxiliary predictions. This signer constructs roots from the expanded key and uses only internal temporary state. The wire signature has no advice."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/959",
+      "relationship": "Counts permutation calls for the pinned signer. I distinguish Keccak-256 invocations from permutations in the contextual comparison and retain native top-tree setup."
+    }
+  ],
+  "research_direction": "Verify single-request parallel signing with exact native output and reduced duplicate work.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean#L720-L844",
+        "title": "Statement.LeanSphincs",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Provides the native key, trees, chain computations, bounded counter search and optional signer used directly in the theorem.",
+        "priority_evidence": "Pinned leanVM revision b813e6792f81be77b6b6bef8baae539a0426fe48, lines 720–844."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1219",
+        "title": "Sharp total signing work for leanSPHINCS WOTS+C checkpoint caches with a parity exception",
+        "authors": [
+          "TJC-66"
+        ],
+        "relationship": "Optimizes checkpoint masks for WOTS+C. The two full tables here come from work already required for these two authentication paths, including generation of position zero. They live for one signing request.",
+        "priority_evidence": "Signatures PR #1219 opened 2026-12-13T15:50:28Z, revision 002948b61c5ea460bcca0e94f40505f7897278c7."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4686",
+        "title": "Pinned leanSPHINCS signLayer honest verifier recovery exact: otsLeaf returns public leaf, treeFold reaches returned root (formal)",
+        "authors": [
+          "psyq5933072"
+        ],
+        "relationship": "Proves verifier recovery from honest signLayer outputs. Here both lower layers are prepared before their signing messages arrive, and their eventual optional outputs reconstruct the entire native signer.",
+        "priority_evidence": "Signatures PR #4686 opened 2026-12-25T05:56:44Z, revision 1da18f048745d77c9d187a589bd798420620f941."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/721",
+        "title": "Exact parallel leanSPHINCS signer work and makespan frontier with private top-tree replicas",
+        "authors": [
+          "Lord-Bogdanoff"
+        ],
+        "relationship": "Studies makespan across multiple signatures with replicated top trees. This schedule exposes independent work inside a single signature with one shared top tree and also removes duplicate chain work.",
+        "priority_evidence": "Signatures PR #721 opened 2026-12-12T00:49:17Z, revision be8fea7fcc1158b1c1ac0a73049d3541880616c9."
+      }
+    ],
+    "discovery_basis": "Reviewed the Signatures ledger, open titles, relevant PRs, closed searches on chain reuse, selected leaves, fusion, parallel signing and independent stages, the pinned Lean and Rust sources and related leanVM and EthLib work. I found checkpoint budgets, chain splitting, batch reuse and replicated top trees. I did not find this pair of deferred signing functions with an exact full optional signer equivalence. Concurrent work may exist."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-parallel-layer-build.json",
+    "reproduce": "Run pnp check research/submissions/leansphincs-parallel-layer-build.json --lean with the pinned post-quantum-signatures Policy v7 environment on Lean 4.36.0. Check TwinBuild.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x64Fd8122a56C09a6219C515d9261817D31E97Dd6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Developed with Codex. Designed the two prepared trees, proved the unique slot, first-success and all-position opening identities and derived whole-signer equivalence directly from the pinned definitions. No research proof artifacts are imported."
+  },
+  "limitations": "Pure functional equivalence only. No timing, resource bound, side-channel property, memory erasure, security reduction or change to the signature scheme is proved. The two private tables contain secret material and need signer-local handling. Their digest payload is 8192 bytes in total. Speculative work may be wasted on failure. The top layer uses the existing top tree.\n\nContextual successful-output tuple (7740 bytes, 491 verifier Keccak-256 calls, 309600 EIP-7623 model gas, 470185 + A signing Keccak-256 calls, q_s) applies at both q_s = 2^16 and 2^20. A counts all trials including three winners after key expansion with top setup included. Add two calls for expansion. The pinned signer uses 470569 + A under the same convention. Each of the two selected leaves saves 64 secret derivations and 128 chain steps. These counts are implementation accounting outside the theorem. The native uncompressed plain 24-tree FORS is unchanged. Neither plain nor compressed FORS risk predicate is used."
+}

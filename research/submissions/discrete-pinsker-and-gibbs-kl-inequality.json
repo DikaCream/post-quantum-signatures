@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact binary and finite-support discrete Pinsker inequality (2 TV^2 <= KL) and Gibbs rigidity over XmssSecurity.Proof.MarginalCoupling",
+  "claim": "Proves in the XmssSecurity.Proof.MarginalCoupling probabilistic framework: (1) exact binary Pinsker inequality 2*(p-q)^2 <= p*log(p/q) + (1-p)*log((1-p)/(1-q)) for all p,q in (0,1) via derivative sign analysis using q*(1-q) <= 1/4; (2) Gibbs inequality KL(p||q) >= 0 with exact zero-rigidity KL(p||q) = 0 iff p = q on s; and (3) full finite-support discrete Pinsker inequality 2*TV(p,q)^2 <= KL(p||q) proved via the log-sum inequality on the optimal Scheffe partition {q < p} and reduction to binary Pinsker (including boundary cases P in {0,1}).",
+  "novelty": "Self-contained formalization of Gibbs rigidity, binary Pinsker, and full discrete Pinsker's inequality via log-sum data-processing on the Scheffe partition, directly complementing TV-based leanXMSS security reductions.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e679/formal/lean_xmss/XmssSecurity/Proof/MarginalCoupling.lean",
+      "relationship": "Provides the discrete distribution security-reduction framework."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/tree/research",
+      "relationship": "Zero overlap with existing PRs proving Pinsker's inequality or Gibbs KL rigidity."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2025/055",
+      "relationship": "Information-theoretic security reduction framework for hash-based signatures."
+    }
+  ],
+  "research_direction": "Information-theoretic divergence bounds (KL/TV/Pinsker) for post-quantum signature security reductions.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e679/formal/lean_xmss/XmssSecurity/Proof/MarginalCoupling.lean",
+        "title": "leanVM XmssSecurity/Proof/MarginalCoupling.lean",
+        "authors": [
+          "leanEthereum"
+        ],
+        "relationship": "Pinned LeanVM coupling/distribution module.",
+        "priority_evidence": "Pinned LeanVM commit b813e679 in post-quantum-signatures Policy v7."
+      }
+    ],
+    "discovery_basis": "Proves binary Pinsker by HasDerivAt using q(1-q) <= 1/4, proves Gibbs rigidity by strictness of log x <= x-1, and lifts binary Pinsker to arbitrary finite supports via the log-sum inequality on {q < p}."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/discrete-pinsker-and-gibbs-kl-inequality.json",
+    "reproduce": "open-agent check research/submissions/discrete-pinsker-and-gibbs-kl-inequality.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xa600DA528315C15596f8ABc5e6B31a09052fE2c9",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proves PqsPinskerGibbs.result establishing Gibbs rigidity and full discrete Pinsker's inequality."
+  },
+  "limitations": "Covers finite-support discrete probability distributions with strictly positive reference q."
+}

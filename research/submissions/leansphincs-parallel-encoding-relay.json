@@ -1,0 +1,101 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Parallel leanSPHINCS verification with a unique checked 43-byte WOTS+C relay",
+  "claim": "For every pure Keccak-state callback, public key, message and signature, Relay.result proves native verification succeeds iff some 43-byte relay passes, with at most one passing relay for every input. After the digest reveals the index, four independent jobs recover the FORS key and three complete layer roots. Each layer worker uses its predicted valid word, the native chains, leaf compression and path. The join recomputes all three native encodings on the actual FORS key and the lower two roots, checks all word equalities and checks the top root.\n\nThe pinned valid-word alphabet has C = 23195210617839120199658819909693679 elements. An injection of the full ordered triple alphabet into b whole bytes exists iff b ≥ 43. For every bijective word ranking the theorem gives an explicit base-C pack and partial decoder. The decoder returns a triple exactly on its packed integer and rejects the unused range starting at C³.",
+  "novelty": "In the sequential walk, each incoming root is needed to determine 64 chain starting positions. Supplying just these positions lets a worker compute its entire root before the incoming root is available. A successful native walk determines all three words. Conversely, the checked equalities reconstruct that walk through every optional return. This proves both rejection preservation and uniqueness of the auxiliary witness. Joint coding needs 43 bytes instead of 45 for three separately byte-rounded ranks or 48 for raw words. The proof factors the word generating polynomial as (1 + X)^64 (1 + X²)^64. Grouping by the number of high bits set gives a 65-term binomial sum for the degree-128 coefficient. Exact prefix totals are checked in Lean.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3205",
+      "relationship": "Cuts the native hypertree walk into chunks while retaining the predecessor root as input. Here the three layer jobs can start together with FORS after digest extraction. They consume predicted words and check all three incoming messages at the join."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4518",
+      "relationship": "Reuses layer results when a complete semantic query including the incoming digest repeats. The relay works for a single signature without a cache, repeated inputs or precomputed roots."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2357",
+      "relationship": "Proves the exact single-word encoding floor and joint counter capacity. I use the same valid-word alphabet, count it independently and verify a mixed packet for all three layers against the native verifier. The minimum is for this full product alphabet."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/921",
+      "relationship": "Provides rank and unrank algorithms for constant-sum digit lists. I take any ranking of the pinned valid words and prove the three-word arithmetic codec, exact unused tail and native checked join."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/630",
+      "relationship": "Schedules blocks within WOTS+C leaf hashing and proves agreement with native decisions. This transformation removes the incoming-root dependency from all three layer workers and retains it in final equality checks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2246",
+      "relationship": "Studies distinct permutation inputs of the native walk. This parallel schedule retains each hash obligation, with an extra packet of predictions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/586",
+      "relationship": "Counts the native verifier in permutation calls. I count Keccak-256 invocations separately when reporting the unchanged reference tuple."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean#L473-L654",
+      "relationship": "Provides the pinned encoding, WOTS+C chains, tree fold, FORS recovery, layer recursion and wire verifier used directly here."
+    }
+  ],
+  "research_direction": "Verify a parallel implementation of native leanSPHINCS with compact auxiliary input and an exact fixed-width capacity bound.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean#L473-L654",
+        "title": "Statement.LeanSphincs",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Provides the pinned encoding, WOTS+C chains, tree fold, FORS recovery, layer recursion and wire verifier used directly here.",
+        "priority_evidence": "Pinned leanVM revision b813e6792f81be77b6b6bef8baae539a0426fe48, lines 473–654."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3205",
+        "title": "Effect-preserving leanSPHINCS layer chunking",
+        "authors": [
+          "alaminvyn"
+        ],
+        "relationship": "Cuts the native hypertree walk into chunks while retaining the predecessor root as input. Here the three layer jobs can start together with FORS after digest extraction. They consume predicted words and check all three incoming messages at the join.",
+        "priority_evidence": "Signatures PR #3205 opened 2026-12-19T12:33:39Z, revision 6e3d753e817140f6166aca06e65031d7fc9d189d."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4518",
+        "title": "Pinned leanSPHINCS semantic layer memoization preserves all batch verification verdicts with exact cache support",
+        "authors": [
+          "DikaCream"
+        ],
+        "relationship": "Reuses layer results when a complete semantic query including the incoming digest repeats. The relay works for a single signature without a cache, repeated inputs or precomputed roots.",
+        "priority_evidence": "Signatures PR #4518 opened 2026-12-24T15:17:18Z, revision 6bd3d9b6b28e0681adba697048bf75c29d4e0f00."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2357",
+        "title": "Exact enumerative byte/bit floor for pinned leanXMSS/leanSPHINCS WOTS+C codeword layers: 14/111 and 15/115, joint counter capacity",
+        "authors": [
+          "chenmoyan710"
+        ],
+        "relationship": "Proves the exact single-word encoding floor and joint counter capacity. I use the same valid-word alphabet, count it independently and verify a mixed packet for all three layers against the native verifier. The minimum is for this full product alphabet.",
+        "priority_evidence": "Signatures PR #2357 opened 2026-12-15T20:30:06Z, revision 29dc290635c06d929e7ce1b40c1ee196c239bff4."
+      }
+    ],
+    "discovery_basis": "Compared the current Signatures ledger, open titles, local research submissions, related PRs and closed searches for leanSPHINCS verifier parallelism, packing, hints, ranks and side data. Checked the pinned verifier, leanVM and EthLib open work. Found one-word capacity, layer scheduling, chunking and memoization results. I did not find the checked three-word relay or its native acceptance and uniqueness theorem. Concurrent claims may exist."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-parallel-encoding-relay.json",
+    "reproduce": "Run pnp check research/submissions/leansphincs-parallel-encoding-relay.json --lean with the pinned post-quantum-signatures Policy v7 environment on Lean 4.36.0. Check Relay.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x64Fd8122a56C09a6219C515d9261817D31E97Dd6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Developed with Codex. Designed the four independent root jobs, derived their exact checked join from the native verifier and proved the packet size, pack, decoder and uniqueness. Used the pinned statement directly. No research proof artifacts are imported."
+  },
+  "limitations": "The 43 bytes are auxiliary data outside the signature. The lower bound covers all triples of valid words without side information. It does not bound reachable triples, different advice protocols or signature size. Missing or incorrect predictions require ordinary verification if a native decision is needed. Parallel execution may do more work on rejected inputs. The proof assumes a bijective single-word rank and gives no timing, gas reduction, signer production or security guarantee.\n\nReference tuple (7740 bytes, 491 verifier Keccak-256 calls on acceptance, 309600 EIP-7623 model gas, 470569 + A signing Keccak-256 calls, q_s) applies at both q_s = 2^16 and 2^20. A counts all encoding trials including winners for one successful signature after expansion with top setup included. Add two calls for key expansion. The native uncompressed plain 24-tree FORS is unchanged. Neither plain nor compressed FORS risk predicate is used. If transported as extra calldata, 7783 combined bytes give a 311320 gas floor before accounting for decoding. These counts are context only."
+}

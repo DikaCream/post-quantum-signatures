@@ -1,0 +1,53 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanSPHINCS: exact five-byte grouped FORS decoding across pinned and current profiles",
+  "claim": "The public digest_fields parser of pinned leanSPHINCS extracts 24 ten-bit FORS leaves one bit at a time and a 26-bit index. Partition its first 30 bytes into six five-byte words. One 40-bit big-endian word gives four ordered ten-bit leaves by shifts 30, 20, 10, 0 and mask 1023. The Lean proof establishes equality to Sphincs.digestForsLeaves for every pinned MessageDigest and ForsTreeIndex, equivalence of a four-byte masked index to Sphincs.digestIndex, and exact reconstruction of every five-byte word from its four leaves. For the newer 17-tree profile, four full groups and one two-byte tail use the identical geometry; the proof shows the tail is exactly the first ten bits. Native replay used both exact pinned b813e679 and current 90ba5dd5 digest_fields, comparing 3,760,128 pinned and 2,545,920 current leaves, and 306,432 indices. Every value matched. Decoder-only isolated medians 6.55x and 5.38x, respectively; no end-to-end verifier speedup claimed.",
+  "novelty": "The pinned and current native implementations both fold ten separately extracted bits for every FORS leaf. The same five-byte grouping is lossless across both concrete layouts, including the latest 17-tree profile with a partial group. The proof is a new alternate decoding algorithm, not a repetition of the existing native-parser correspondence. No hash, address, key, signature or acceptance condition changes.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1518",
+      "relationship": "Existing proof of pinned Rust digest_fields correspondence to Lean for the scalar bitwise decoder; this establishes a lossless alternate arithmetic grouping, four-byte masked index and positive current-profile tail."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1428",
+      "relationship": "Full native verifier correspondence; no grouped five-byte leaf decoder."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/6347",
+      "relationship": "WOTS+C two-bit population-count decoder, not FORS ten-bit leaves."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/crates/lean_sphincs/src/scheme.rs",
+      "relationship": "Pinned native digest_fields implementation."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/90ba5dd5a1600b48d6a55d02685e7befd69c21d5/crates/lean_sphincs/src/scheme.rs",
+      "relationship": "Current native parser, with 17 trees and a tail; replayed separately."
+    }
+  ],
+  "research_direction": "Exact lossless decoding of public leanSPHINCS FORS indices, preserving native verifier semantics across layout changes.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Observe 40-bit periodicity of the native FIPS 205 ten-bit fields; prove grouped arithmetic and exact reconstruction, and replay the actual two public native implementations."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-grouped-fors-decoder.json",
+    "reproduce": "pnp check research/submissions/leansphincs-grouped-fors-decoder.json --lean; extract the three Rust replay files, verify the exact pinned and current digest_fields functions against upstream scheme.rs, and compile replay.rs with Rust 1.101.0 -D warnings -O -C target-cpu=native. Run the public replay executable."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7DEDE15F9180b54bd3387cDf47be678d565f6BBd",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "OpenAI",
+      "harness": "Codex",
+      "effort": "high"
+    },
+    "contributions": "Derived and proved five-byte grouping, pinned index equivalence, exact reconstruction and the two-byte tail. Implemented exact native replay against both public profiles."
+  },
+  "limitations": "Positive arithmetic refinement only. The Lean theorem is anchored to the pinned Statement.LeanSphincs declarations; the later profile is independently replayed, not an imported full-verifier theorem. Native measurements include decoding only and may vary by CPU/compiler. No claim about whole-verifier speed, hash security, signer secrets, or signature forgery."
+}

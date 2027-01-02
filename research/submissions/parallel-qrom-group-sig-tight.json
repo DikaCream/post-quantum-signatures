@@ -1,0 +1,96 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Tight Parallel-QROM (MAXDEPTH) Post-Quantum Dynamic Group Signatures: Arbitrary-Height Merkle Binding, Traceability, Non-Frameability & CCA-Opening Anonymity",
+  "research_direction": "Parallel-QROM (MAXDEPTH) security of post-quantum Merkle-accumulated dynamic group signatures (traceability, non-frameability, adaptive CCA-opening anonymity)",
+  "claim": "Proves `ParallelQromGroupSigTight.result` (dependencies `[]`, 0 self-defs in statement, baseline-only over pinned `VCVio` and `QuantumFoundations`) for post-quantum Merkle-accumulated dynamic group signatures (encrypt-then-Unruh-NIZK over an arbitrary-height `h` domain-separated Merkle registry with `2^h` member slots and a single quantum random oracle `H : X -> Y` partitioned by injective `enc` into `inLeaf`, `inNode`, `inH`, and `inG`).\n\nEstablishes five unified guarantees inside `QuantumRuntime` under `MAXDEPTH` charge bounds (`d` parallel query depth, `Q` total query points):\n1. Arbitrary-Height `h` Merkle Auth-Path Completeness & Deterministic Collision Extraction: For any leaf/node hash maps `(fL, fN)`, registry `reg : (Fin h -> Bool) -> Option PK`, and slot `idx`, there exists an authentication path `path : Fin h -> Digest` climbing to `mRoot fL fN reg`, and any mismatched opening `opk ≠ reg idx` climbing to the same root deterministically yields a distinct-input collision in `fL` or `fN`.\n2. Parallel-QROM (`MAXDEPTH`) Arbitrary-Height `h` Merkle Accumulator Binding: For any `μD`-bounded digest decoder `decDig` and stateful `(d, Q)`-bounded `prog`, producing a mismatched Merkle opening (`opk ≠ reg idx`) reaching `mRoot H reg` has root-probability `<= (√(8 d Q^2 μD / |Y|) + √(32 Q^2 μD / |Y|) + (h + 1) √(8 μD / |Y|)) √(tr ρ)`.\n3. Zero-Rewinding Straight-Line Full Traceability (BSZ05): A single zero-query (`d = 0, Q = 0`) trace-preserving compressed-oracle extractor `(B, ρB, pj)` ensures that outputting `m` valid group signatures that open to unregistered or unexposed slots (`¬isR idx pk ∨ ¬Sexp idx`) has root-probability `<= √p_ext + unruhErrRoot(d, Q, m, μH, k, t, |Y|) √(tr ρ)`, where `p_ext` is the probability `B` straight-line extracts either an accumulator collision or a valid unexposed member secret key (`¬Sexp idx ∧ isR idx pk ∧ keyRel pk sk ∧ dO osk ...`).\n4. Non-Frameability Under Exposed Issuer & Opener: Under the same zero-query extractor `(B, ρB, pj)` with arbitrary output `(outRoot, outOsk)` (allowing full issuer and opener key exposure), producing `m > 0` valid signatures opening to an unexposed `(idxStar, pkStar)` has root-probability `<= √p_sk + unruhErrRoot(...) √(tr ρ)` where `p_sk` is straight-line recovery of `sk` satisfying `keyRel pkStar sk`.\n5. Full Adaptive Parallel-QROM (`MAXDEPTH`) CCA-Opening Anonymity: With a live 2-port adaptive challenge and opening oracle (`decSK osk ct` for all `ct ≠ ct*`), real group signatures for challenge bit `b` are indistinguishable from a witness-free HVZK simulator reprogramming only `1 + t` transcript points via `Fin.foldl`, within `(8 √(d Q / |Salt|) + 4 √(d Q · p_unopen) + ε_hvzk) · tr ρ`.",
+  "novelty": "First machine-checked Parallel-QROM (`MAXDEPTH`) end-to-end security theorem for post-quantum dynamic group signatures in the Bellare-Shi-Zhang (BSZ05) model, unifying arbitrary-height `h` Merkle accumulator binding, zero-rewinding straight-line full traceability, non-frameability under full issuer and opener key exposure, and adaptive CCA-opening anonymity with a live opening oracle in a single domain-separated quantum random oracle.\n\nClosest prior art: `#5861` (blind signatures), `#5947` (linkable ring signatures), `#6164` (adaptor signatures), and `#6318` (key-aggregating multi-signatures and Shamir threshold signing) formalize distinct PQ primitives without dynamic Merkle membership accumulators, opening authorities, full traceability, non-frameability, or adaptive CCA-opening anonymity; `pq-theory#4683` and `#4908` supply generic Unruh/SE-NIZK building blocks.\n\nNew proof steps: (1) Parallel-QROM (`MAXDEPTH`) compressed-oracle collision recording (`compRound_badCollDB_le`) separating cross-round `BadOut` (`√(8 s μD / |Y|) √w`) and intra-round `BadIn` (`√(32 μD / |Y|) w`) events over arbitrary domain-separated accumulator points. (2) Level-by-level `(h + 1)`-layer uncompression induction (`merkle_leaf_decomp_le`) over disjoint tree-level sets `S_lvl 0 .. S_lvl h`, slicing outside registers and bounding each level via `compOn_fixed_pair_coll_le` to obtain the exact `(h + 1) √(8 μD / |Y|)` leaf factor without exponential blowup in `h`. (3) Unified straight-line Unruh extraction (`groupSig_unruh_extract_parallel_qrom`) feeding both BSZ05 full traceability (splitting Merkle collision vs. unexposed key recovery) and non-frameability under exposed `(outRoot, outOsk)`. (4) Live 2-port adaptive challenge + CCA-opening (`ct ≠ ct*`) simulation privacy (`groupSig_adaptive_sim_privacy_parallel_qrom`) via boundary pushdown (`abs_diff_pushdown_to_boundary`), two-step involutive reindexing (`sum_reidx_patchHG`), and `Fin.foldl` pointwise reprogramming.",
+  "prior_art": [
+    {
+      "reference": "Bellare, Shi & Zhang (CT-RSA 2005 / ePrint 2004/286) & Bellare, Micciancio & Warinschi (EUROCRYPT 2003 / ePrint 2003/111)",
+      "relationship": "Define the standard dynamic group signature security model (full traceability, non-frameability under exposed issuer and opener, and full adaptive CCA-opening anonymity); formalized and proved here in the Parallel-QROM (`MAXDEPTH`) model."
+    },
+    {
+      "reference": "Libert, Ling, Nguyen & Wang (ASIACRYPT 2016 / ePrint 2016/101) & Katsumata & Yamada (CRYPTO 2019 / ePrint 2019/415)",
+      "relationship": "Construct post-quantum Merkle-accumulated dynamic group signatures from lattice/hash-based accumulators, PKE, and NIZKs; formalized here with arbitrary-height `h` Merkle accumulator binding, straight-line traceability and non-frameability, and live CCA-opening anonymity in Parallel-QROM."
+    },
+    {
+      "reference": "Unruh (EUROCRYPT 2015 / ePrint 2014/587), Zhandry (CRYPTO 2019 / ePrint 2018/180) & Chung, Guo, Liu & Qian (FOCS 2020 / ePrint 2020/1305)",
+      "relationship": "Provide straight-line QROM extraction, compressed-oracle recording, and Parallel-QROM (`MAXDEPTH`) depth-query bounds; extended here with `(h + 1)`-level Merkle uncompression induction and live 2-port CCA-opening boundary pushdown."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures #5861, #5947, #6164, #6318 and MuncleUscles/pq-theory #4683, #4908",
+      "relationship": "#5861 (blind signatures), #5947 (linkable ring signatures), #6164 (adaptor signatures), and #6318 (multi-signatures/threshold) formalize distinct PQ primitives; pq-theory#4683/#4908 treat generic Unruh/SE-NIZK. This PR is the first formal Parallel-QROM security theorem for dynamic group signatures."
+    },
+    {
+      "reference": "Verified-zkEVM/VCVio@de1c84d6 & lean-crypto-foundations/QuantumFoundations@5ecbeec2",
+      "relationship": "Imported unchanged: quantum oracle runtime, Kraus decompositions, subinstruments, and query charge bounds."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://eprint.iacr.org/2004/286",
+        "title": "Foundations of Group Signatures: The Case of Dynamic Groups",
+        "authors": [
+          "Mihir Bellare",
+          "Haixia Shi",
+          "Chong Zhang"
+        ],
+        "relationship": "Establishes the BSZ05 security definitions for dynamic group signatures (anonymity with opening oracle, traceability, and non-frameability); proved here in the Parallel-QROM (`MAXDEPTH`) model.",
+        "priority_evidence": "CT-RSA 2005 / IACR ePrint 2004/286."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2016/101",
+        "title": "Zero-Knowledge Arguments for Lattice-Based Accumulators: Logarithmic-Size Ring Signatures and Group Signatures Without Trapdoors",
+        "authors": [
+          "Benoit Libert",
+          "San Ling",
+          "Khoa Nguyen",
+          "Huaxiong Wang"
+        ],
+        "relationship": "Introduces post-quantum Merkle-accumulator dynamic group signatures; formalized here with arbitrary-height `h` Merkle accumulator binding, zero-rewinding traceability and non-frameability, and adaptive CCA-opening anonymity in Parallel-QROM.",
+        "priority_evidence": "ASIACRYPT 2016 / IACR ePrint 2016/101."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2014/587",
+        "title": "Non-Interactive Zero-Knowledge Proofs in the Quantum Random Oracle Model",
+        "authors": [
+          "Dominique Unruh"
+        ],
+        "relationship": "Provides the Unruh transform for straight-line QROM extraction; integrated here with arbitrary-height Merkle binding and CCA-opening simulation privacy for dynamic group signatures.",
+        "priority_evidence": "EUROCRYPT 2015 / IACR ePrint 2014/587."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2020/1305",
+        "title": "Tight Quantum Time-Space Tradeoffs for Function Inversion",
+        "authors": [
+          "Kai-Min Chung",
+          "Siyao Guo",
+          "Qipeng Liu",
+          "Luowen Qian"
+        ],
+        "relationship": "Provides Parallel-QROM (`MAXDEPTH`) depth-query tradeoff foundations used across Merkle binding, straight-line extraction, and adaptive CCA-opening anonymity.",
+        "priority_evidence": "FOCS 2020 / IACR ePrint 2020/1305."
+      }
+    ],
+    "discovery_basis": "On 2027-01-02 we surveyed MuncleUscles/post-quantum-signatures and MuncleUscles/pq-theory (open, merged, and closed PRs matching group signature, traceability, non-frameability, BSZ05, BMW03, opening oracle, Merkle accumulator). No formal Parallel-QROM (`MAXDEPTH`) security theorem for post-quantum dynamic group signatures exists."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/parallel-qrom-group-sig-tight.json",
+    "reproduce": "Run `pnp check research/submissions/parallel-qrom-group-sig-tight.json --lean` (Policy v7, `lean4:4.36.0`, dependencies `[]`). Local: axioms `['Classical.choice', 'Quot.sound', 'propext']`, `bundle_hash` `273e1bd3f74c0fd3f2c0ca03674138836c455cceac1aec1a2dc9ac6d2b93b690`, `statement_hash` `cf94a05fa4c6523c3c5d92793cf5c2f3857caf279cbb403a74bee8abfd379e69` (32454 B), source 249799 B, bundle 253256 B, `leanexport` 256.73 MB / 4,734,923 interned nodes, `IntakeProbe` 97.3s (`truncated: false, fallen: 0, Init: 57, Mathlib: 41, PolyFun: 2, QuantumFoundations: 11, VCVio: 16`), 6/6 kernels PASS (233.6s): leanchecker 42.5s, leanchecker-paranoid 50.8s, lean4lean 51.1s, nanoda_bin 12.9s, con-leche 33.6s, con-ron 42.7s."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x24703E5E21a479DEbc4897e0B86DAcc1dA34182f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "antigravity"
+    },
+    "contributions": "Formalized and proved `ParallelQromGroupSigTight.result` (zero dependencies), ran Policy v7 export, audit_driver, IntakeProbe, and all 6 independent kernel checks."
+  },
+  "limitations": "Models the domain-separated hash `H : X -> Y` as a quantum random oracle (QROM) rather than a concrete sponge or compression function, and assumes a `k`-special-sound base sigma protocol with HVZK simulator and unopened-response min-entropy bound `p_unopen` together with a perfectly correct public-key encryption scheme `decSK osk (encPK (opkOf osk) ip r) = some ip` (schemes with non-zero decryption error incur an additive decryption-error term). Parts (2)-(4) model auxiliary signing/registration/opening queries via an arbitrary stateful classical oracle `(g, nxt, l₀)` interleaved with width-`w` parallel QROM superposition queries; quantum superposition signing or opening queries are outside scope. Part (5) reduces adaptive CCA-opening anonymity to the witness-free simulator whose output depends on challenge bit `b` solely through the challenge ciphertext `ct* = ctOf (cond b idx₁ idx₀)`, so full indistinguishability between `b = false` and `b = true` follows directly by composing Part (5) with IND-CCA2 security of `(encPK, decSK)`."
+}

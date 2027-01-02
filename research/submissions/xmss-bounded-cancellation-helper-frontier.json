@@ -1,0 +1,64 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact worst XMSS multiproof helper count after bounded cancellations from arbitrary eligible leaves",
+  "claim": "For any eligible leaf set A in a perfect tree of positive height h, let N(l) count its distinct ancestors at level l. One nested family of survivors simultaneously maximizes native EthLib helper length at every size k. The maximum plus k equals the indicator of k > 0 plus the sum of min(k,N(l)) for levels 1 through h. With at most t cancellations a maximum occurs at max(|A| − t,N(1)), including the empty case.",
+  "novelty": "The construction adds a leaf from a coarsest uncovered eligible group. It saturates every level simultaneously for every size, even with holes in the eligible set. A layer count for native helpers and a comparison across survivor sizes then identify a worst feasible size. Ancestor diversity itself is classical.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/369",
+      "relationship": "Bit reversal maximizes over the unrestricted leaf universe."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1649",
+      "relationship": "Balanced splits attain each unrestricted size bound."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/561",
+      "relationship": "Optimizes minimum witness cost for a feasible threshold selection."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5757",
+      "relationship": "Nests cache masks as budgets change. Here the nested objects are surviving leaf sets."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5104",
+      "relationship": "Studies arrival order and buffer consumption for a given proof."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/6228",
+      "relationship": "Counts bit-reversed allocation windows with fixed structure."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/pull/6277",
+      "relationship": "Provides the native helper characterization used in the census."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/pull/7728",
+      "relationship": "Bounds SSZ helper counts for uniform depths without an arbitrary eligibility mask."
+    }
+  ],
+  "research_direction": "XMSS committee multiproof geometry under bounded loss of eligible signers",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "The supplied derivation and arithmetic regression suggested the statement. Compared native EthLib definitions, proof modules and the related results listed here."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-bounded-cancellation-helper-frontier.json",
+    "reproduce": "Run pnp check research/submissions/xmss-bounded-cancellation-helper-frontier.json --lean with the pinned Policy v7 verifier."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xdf951C890dC37866a752306B5164924cae3334B7",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "The contributor supplied the mathematical argument, Lean draft and regression tests. Codex repaired the proof, checked both EthLib revisions and prepared the submission."
+  },
+  "limitations": "Counts cold helper digests for distinct depth-h leaves of one tree. The maximizing size may be nonunique. No allocation constraints, byte encoding, running time or security claim."
+}

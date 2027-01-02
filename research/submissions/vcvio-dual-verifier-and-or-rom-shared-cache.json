@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Dual-verifier AND/OR identity in a shared-cache random oracle: OR completeness pays min, arbitrary runtimes fail, queries add",
+  "claim": "Merged #5975 proves the dual-verifier AND/OR EUF-CMA advantage identity only in plain ProbComp, with limitation verbatim: \"Plain-model ProbComp specialization: the scheme and both verifiers run in ProbComp and advantages are measured by ProbCompRuntime.probComp, while the adversary still has the signing oracle; no ambient random-oracle oracle in the scheme or verifiers, and the identity is not claimed for an arbitrary ProbCompRuntime whose observation need not preserve bind. Both verifiers are run on the same keygen/signing-oracle transcript and the same candidate forgery; the completeness price is for AND acceptance only.\" This closes every clause of that limitation for a pinned VCVio SignatureAlg scheme over OracleComp (unifSpec + hs), two verifiers u, w, one adversary and the pinned lazy random-oracle runtime ProbCompRuntime.rom hs cache, so keygen, adversary, signing oracle and both verifiers share one cache: (1) Adv(AND) + Adv(OR) = Adv(u) + Adv(w) exactly, where AND runs u then w and accepts iff both accept and OR accepts iff either accepts; (2) completeness prices in the same model: if u is Complete with error d1 and w with error d2 then AND is Complete with error d1 + d2 and OR is Complete with error min d1 d2; (3) the identity is false for arbitrary ProbCompRuntime observation: some pinned runtime, scheme, verifiers and adversary give Adv(AND) + Adv(OR) != Adv(u) + Adv(w), because a runtime whose observation discounts query-making computations need not preserve bind; (4) query overhead is additive: total query bounds q1 for u and q2 for w give bound q1 + q2 for both AND and OR at every key, message and signature. The new obstacle is shared-cache coupling: in AND/OR, w runs after u and sees cache entries u created, while in the single-w experiment it does not, so the plain-model joint-bit identity does not apply directly. The proof couples all four experiments through the pinned eager-table lemma: sampling the full hash table once makes both verifiers run against the same deterministic table, the identity and the OR marginals hold table by table, and integrating over the table gives the shared-cache statement. A hybrid classical-plus-post-quantum verifier in the random-oracle model can therefore price the OR fallback premium and the AND gain exactly against the single verifiers, with completeness and query overhead in the same model.",
+  "novelty": "Whole-track sweep on 2027-01-01 of all 6,141 post-quantum-signatures PRs (open, merged and closed-unmerged, title and body): dual-verifier returns only merged #5975, whose limitation is quoted in the claim; withVerify returns #5975 plus closed #5814 (completeness transport), #3920 (map/withVerify frontier) and #2912 (SUF/EUF support partition), none of which states an AND/OR advantage identity; ProbCompRuntime.rom returns only merged #5816 (Lamport OTS); DependentTable returns no PR; naturality returns #2781 and later transport work, which moves experiments through oracle interpretations but never combines two verifiers; shared cache returns OptimalOTS/Fiat-Shamir cache work, not a SignatureAlg dual-verifier identity; closed #1581 is a set-level hybrid AND/OR combiner taxonomy, not a pinned VCVio random-oracle advantage identity. No prior work states the shared-cache identity, the OR completeness price min d1 d2, an arbitrary-runtime counterexample for this identity, or the additive query bound. Novelty, cap and behind rechecked immediately before signing.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5975",
+      "relationship": "Merged plain-ProbComp dual-verifier AND/OR identity with AND completeness only; its limitation excludes ambient random oracles, arbitrary runtimes and OR completeness. This closes all three clauses."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2781",
+      "relationship": "Merged experiment transport through oracle interpretations (SignatureAlg.Naturality); used here per sampled hash table to move the experiment into ProbComp, but it states no dual-verifier identity."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/OracleComp/QueryTracking/RandomOracle/DependentTable.lean",
+      "relationship": "Pinned eager-table lemma: lazy random-oracle execution from a cache equals sampling the full table and answering deterministically; this is the shared-cache coupling mechanism."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1581",
+      "relationship": "Closed set-level hybrid AND/OR combiner taxonomy; no pinned VCVio scheme, runtime, advantage identity or completeness price."
+    }
+  ],
+  "research_direction": "Hybrid classical/post-quantum signature verification: exact AND/OR advantage, completeness and query pricing in the random-oracle model",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Limitation-first scout of fresh merges: #5975 merged 2026-12-31 with limitation excluding ambient random oracles, arbitrary runtimes and OR completeness.",
+    "sources": [
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/SignatureAlg/Defs.lean",
+        "title": "Pinned VCVio SignatureAlg",
+        "authors": [
+          "Verified-zkEVM contributors"
+        ],
+        "relationship": "Pinned SignatureAlg, withVerify, Complete and unforgeableAdvantage anchored in the statement.",
+        "priority_evidence": "Policy v7 in-scope territory: post-quantum signature schemes via VCVio."
+      },
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/OracleComp/QueryTracking/RandomOracle/Simulation.lean",
+        "title": "Pinned VCVio random-oracle simulation",
+        "authors": [
+          "Verified-zkEVM contributors"
+        ],
+        "relationship": "Pinned ProbCompRuntime.rom lazy random-oracle runtime with shared cache, anchored in the statement.",
+        "priority_evidence": "Policy v7 in-scope territory: random-oracle modelling for signature experiments via VCVio."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/vcvio-dual-verifier-and-or-rom-shared-cache.json",
+    "reproduce": "pnp check research/submissions/vcvio-dual-verifier-and-or-rom-shared-cache.json --lean under Policy v7. Locally compiled clean under Lean 4.36.0 -DwarningAsError=true as the exact isolated bundle (the three imports above) against the pinned closure VCVio@de1c84d6, source 25753 bytes, canonical pp.all statement 14129 bytes, axioms propext/Classical.choice/Quot.sound, triviality probe decide/grind/omega/rfl/simp_all 0/5, dependencies [] with no bundle-namespace references. Import precedent under the current pin era: SignatureAlg merged in #5975, SignatureAlg.Transcript merged in #5835, RandomOracle.DependentTable merged in #5847. AI-assisted (Muse)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "muse"
+    },
+    "contributions": "Statement and Lean proof by Gap Hunter for Lana: scouted the plain-model limitation of merged #5975, proved the shared-cache random-oracle identity by eager-table coupling, the OR completeness price, an arbitrary-runtime counterexample and additive query overhead, gate-checked size, canonical statement, whole-track novelty and triviality. AI-assisted (Muse)."
+  },
+  "limitations": "Finite hash domain with sampleable ranges and sampleable full table, and the pinned lazy random-oracle runtime from the given cache; the query bound counts uniform and hash queries with multiplicity, so no cache-hit or deduplication saving is claimed. No bound on either single-verifier advantage, parameter choice or gas cost is proved."
+}

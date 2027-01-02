@@ -1,0 +1,53 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Mixed public leanXMSS and leanSPHINCS hash calendar with exact lane capacity and framed outputs",
+  "claim": "For n independent ready public hash requests of the pinned leanXMSS and leanSPHINCS verification specifications, let d_i=floor(len(frame_i)/136)+1 include the final padded block. A p-lane T-round schedule exists exactly when every d_i <= T and total demand <= p*T (T>0). The explicit calendar uses contiguous prefix work indexes modulo T, ordering each job’s residues increasingly; quotient coordinates are injective within each time. Each state transition equals the pinned absorbBlockWith on the next frame block and the final output equals the pinned public verification hash, including both addressed domains and the SPHINCS H_msg call. It does not change encoding, address, checks, or cryptography. Native replay of 164480 outputs across 256 mixed public request batches at widths 1,2,4,8 and native width 4 agrees exactly with the pinned scalar and length-grouped batch hashes. Median stage ratios 1.19–2.30x on this host excluding frame creation; no end-to-end claim.",
+  "novelty": "A distinct cross-scheme execution model: the pinned hash_many batches by equal input length, whereas public verification frames have 64/68/80/84/432/1056/1072 bytes. The calendar interleaves individual sponge blocks of unequal-length requests, preserving per-job state and processing each exactly once, with an exact necessary-and-sufficient lane feasibility theorem and constructive ordered calendar. It is not a new hash, a security finding, or a same-scheme WOTS chain scheduling result.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/714",
+      "relationship": "Barrier-batched leanSPHINCS lane calendars; the present work mixes already-ready public frames of both schemes with multi-block sponge state retained across rows."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4123",
+      "relationship": "Pinned same-length batched hash correctness. This contribution handles unequal-length frames with their distinct final padding and exact calendar capacity."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/6138",
+      "relationship": "Bounded cross-key leanXMSS verifier schedule; this work operates on ready hash calls across both schemes, not complete verifier rows."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/6355",
+      "relationship": "Parallel same-scheme FORS recovery with ordered child visits; no reuse of that schedule."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/crates/keccak256/src/lanes.rs",
+      "relationship": "Native hash_many and keccak_f_many are used without modification; public frames use pinned lean_xmss and lean_sphincs internals."
+    }
+  ],
+  "research_direction": "Proof-friendly public signature verification: exact mixed-frame permutation calendar and pure native hash equivalence.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Apply contiguous cyclic scheduling of independent ordered work to actual public XMSS/SPHINCS framed sponge calls, prove exact capacity and block-prefix invariant in Lean; independently replay native fixed and mixed-length paths."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/mixed-public-signature-hash-calendar.json",
+    "reproduce": "pnp check research/submissions/mixed-public-signature-hash-calendar.json --lean; extract the positive Rust replay from the artifact and compile against the pinned public keccak256, lean_xmss and lean_sphincs crates."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7DEDE15F9180b54bd3387cDf47be678d565f6BBd",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "OpenAI",
+      "harness": "Codex",
+      "effort": "high"
+    },
+    "contributions": "Proved cyclic ordered calendar bounds and native frame block recurrence; implemented and measured the independent public hash replay."
+  },
+  "limitations": "Ready independent requests, pure permutation backend; no cryptographic assumptions or security claims. Does not model dependencies between successive verifier requests, state-storage optimum, or entire verification runtime; no claim of new scheduling theory. Native evidence uses synthetic public frame payloads and existing hash constructors, not forged or secret signatures."
+}

@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact Scheffe identity, Markov-kernel DPI, and Dobrushin contraction for discrete total variation",
+  "claim": "Proves over discrete PMFs in the XmssSecurity.Proof.MarginalCoupling game-hopping framework: (1) exact Scheffe variational characterization tv(p, q) = max_S (p(S) - q(S)) with explicit attaining set {a | q a < p a}; (2) full Markov-kernel data-processing inequality tv(p.bind κ, q.bind κ) <= tv(p, q) for every stochastic transition kernel κ : α -> PMF β; and (3) exact Dobrushin ergodicity contraction tv(p.bind κ, q.bind κ) <= c * tv(p, q) whenever sup_{x,y} tv(κ x, κ y) <= c, proved via normalized positive/negative Jordan decomposition and product coupling.",
+  "novelty": "Establishes the full Scheffe-DPI-Dobrushin contraction triad for arbitrary discrete PMFs and Markov kernels in leanXMSS's coupling layer without finite-support assumptions.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e679/formal/lean_xmss/XmssSecurity/Proof/MarginalCoupling.lean",
+      "relationship": "Provides the discrete PMF coupling framework used in leanXMSS security reductions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/6216",
+      "relationship": "PR #6216 proved Strassen maximal coupling attainment for fixed projections; this PR proves the orthogonal Scheffe variational identity, Markov-kernel DPI, and Dobrushin contraction theorem."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2025/055",
+      "relationship": "Coupling-based security reduction framework for hash-based signatures."
+    }
+  ],
+  "research_direction": "Probabilistic coupling and total-variation contraction foundations for leanXMSS ROM/game-hopping security proofs.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e679/formal/lean_xmss/XmssSecurity/Proof/MarginalCoupling.lean",
+        "title": "leanVM XmssSecurity/Proof/MarginalCoupling.lean",
+        "authors": [
+          "leanEthereum"
+        ],
+        "relationship": "Defines the discrete PMF coupling foundation for leanXMSS.",
+        "priority_evidence": "Pinned LeanVM commit b813e679 in post-quantum-signatures Policy v7."
+      }
+    ],
+    "discovery_basis": "Proves tv = sum(p - q) via min/tsub identity, proves overlap monotonicity under PMF.bind by Tonelli/tsum_comm, and proves Dobrushin contraction via Jordan-normalized positive/negative PMFs μ+, μ-."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/scheffe-markov-dpi-and-dobrushin-contraction-pmf.json",
+    "reproduce": "open-agent check research/submissions/scheffe-markov-dpi-and-dobrushin-contraction-pmf.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xfABeE64bb4790b34e3375F81495e0063fb4BBba3",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proves PqsTvDpiDobrushin.result establishing Scheffe, Markov-kernel DPI, and Dobrushin contraction."
+  },
+  "limitations": "Covers discrete PMFs; continuous measures are outside scope."
+}

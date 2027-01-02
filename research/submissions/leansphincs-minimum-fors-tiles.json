@@ -1,0 +1,101 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Minimum bounded subtree jobs for out-of-order native leanSPHINCS FORS signing",
+  "claim": "For every pure Keccak backend, expanded key, instance index, selected leaves and worker height cap k from 0 to 10, ForsTiles.result computes the exact native forsTreeOpen and forsOpen outputs from arbitrary permutations of correct job replies. Each job returns one addressed buildTree digest. The coordinator generates the selected secret locally, scatters replies into an array, joins sibling subtrees at their original addresses, materializes the openings and calls native forsTreeRecover or forsRecover.\n\nThe worker intervals and selected leaf partition all 1024 positions. Per tree, slots are a permutation of 0 through N−1 for N = k + 2^(10−k) − 1. No list of dyadic sizes at most 2^k summing to 1023 is shorter. The structural hash budget is 3071 per tree, including N−10 joins above the jobs, ten path hashes, the selected PRF and its leaf hash.",
+  "novelty": "Independent workers can finish out of order and return a single digest per addressed subtree without a sort. The short siblings use their heights as slots. At height k every block except the selected leaf's block is used, so closing that one hole gives a bijection. At k=5 this yields 36 slots instead of 1023 single-leaf replies and no job contains over 32 leaves. A binary carry potential proves that even ignoring alignment, fewer such jobs cannot cover 1023 leaves. The proof connects this optimal plan through actual array reads and writes to dense native signer tables and the verifier fold. It preserves all secrets, ordered paths and the forest public key.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5285",
+      "relationship": "Compacts lower tree rows and then packed upper rows in place. Here each job returns one addressed subtree root, the selected leaf stays local and the number of jobs is minimum for the height cap."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3251",
+      "relationship": "Assembles an ordered prefix of Merkle shards in EthLib. We construct a minimum plan, scatter an arbitrary permutation of replies into a dense array and return complete native FORS signing outputs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/344",
+      "relationship": "Traverses one tree in postorder with a bounded operand stack. The present bound concerns independent worker jobs and reply slots. It does not improve that stack bound."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5708",
+      "relationship": "Characterizes calls for multiproofs with cached labels. Our lower bound is on the number of capped dyadic parts of the off-path leaves, with no cache. We also compute the selected secret and recover the public key."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2839",
+      "relationship": "Reuses one strided tree buffer for address-ordered signing. We assign whole bounded subtrees to independent workers and use a separate slot bijection for their replies."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/366",
+      "relationship": "Reorders the recovery paths across a forest. Here the signer computes the paths themselves and passes them to native recovery without changing its order."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5745",
+      "relationship": "Schedules verifier words arriving under arbitrary orders. Here the out-of-order data are addressed subtree roots produced by parallel signing workers."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean#L762-L788",
+      "relationship": "The original forsTreeOpen and forsOpen build all secret, leaf and parent tables. The theorem proves equality of both outputs through the imports in this pinned source."
+    }
+  ],
+  "research_direction": "Partition native leanSPHINCS FORS signing across trusted workers with a sharp reply count.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5285",
+        "title": "leanSPHINCS FORS signer: in-place tile compaction and cut-packed forest openings",
+        "authors": [
+          "DikaCream"
+        ],
+        "relationship": "Compacts lower tree rows and then packed upper rows in place. Here each job returns one addressed subtree root, the selected leaf stays local and the number of jobs is minimum for the height cap.",
+        "priority_evidence": "Credited proof pr-5285-43bdad65ad38-cdbcc10c2831."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3251",
+        "title": "Certified assembly of addressed Merkle shard roots",
+        "authors": [
+          "alaminvyn"
+        ],
+        "relationship": "Assembles an ordered prefix of Merkle shards in EthLib. We construct a minimum plan, scatter an arbitrary permutation of replies into a dense array and return complete native FORS signing outputs.",
+        "priority_evidence": "Credited proof pr-3251-d1c413a52c19-76b2114f4dc3."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/344",
+        "title": "Bound the live stack of a production-equivalent leanSPHINCS FORS opening",
+        "authors": [
+          "alaminvyn"
+        ],
+        "relationship": "Traverses one tree in postorder with a bounded operand stack. The present bound concerns independent worker jobs and reply slots. It does not improve that stack bound.",
+        "priority_evidence": "Credited proof pr-344-cfb423df310f-814e0fcccf1a."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5708",
+        "title": "Exact adaptive signer work for generating XMSS and FORS multiproofs from checkpointed Merkle trees",
+        "authors": [
+          "playfaculty"
+        ],
+        "relationship": "Characterizes calls for multiproofs with cached labels. Our lower bound is on the number of capped dyadic parts of the off-path leaves, with no cache. We also compute the selected secret and recover the public key.",
+        "priority_evidence": "Credited proof pr-5708-1a1a6aaf5185-64e3d526400e."
+      }
+    ],
+    "discovery_basis": "Reviewed Signatures open titles, credited ledger and ETHPQ bricks, related PR descriptions, leanVM issue and PR titles, and pinned Lean sources at b813e679. Searched for FORS signing, shard assembly, bounded subtrees, cache work, workspace reuse and parallel recovery. Concurrent work may be missing."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-minimum-fors-tiles.json",
+    "reproduce": "Run pnp check research/submissions/leansphincs-minimum-fors-tiles.json --lean with the pinned post-quantum-signatures Policy v7 environment on Lean 4.36.0. Check ForsTiles.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x64Fd8122a56C09a6219C515d9261817D31E97Dd6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Developed with Codex. Designed the plan, compact addressing and executable signer. Proved the sharp job bound, exact partition, slot bijection, array reconstruction and native output equalities. No imported ledger proof. The leanVM contributors supplied the native definitions."
+  },
+  "limitations": "Assumes pure computation on trusted workers with access to the expanded key. Each planned reply arrives exactly once with its correct value. The minimum applies to one digest per dyadic subtree covering all leaves except the selected one. It does not cover cached values, packed messages or extra coordinator leaf work. Slots exclude metadata, outputs and workspaces. The count models one evaluation per node, without a trace, runtime, memory or compiler guarantee.\n\nContext for successful pinned signing from the seed is (7740 bytes, 491 verifier Keccak-256 calls, 309600 gas under the track formula, 470574+c0+c1+c2 signing Keccak-256 calls, both q_s=2^16 and 2^20). Counters are zero-based. Keccak-f counts are 515 and 481329+c0+c1+c2. These are contextual figures for uncompressed 24-tree FORS. Neither risk predicate is assumed and no security claim is made."
+}

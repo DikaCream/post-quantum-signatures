@@ -1,0 +1,83 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Rejection sampling makes pinned VCVio identification with aborts perfectly HVZK: exact iff for the canonical simulator, ML-DSA box margin beta",
+  "claim": "RejShiftIds.result, over pinned VCVio@de1c84d6 (CryptoFoundations/IdenSchemeWithAbort.lean: IdenSchemeWithAbort, honestExecution, Complete, HVZK, PerfectHVZK, perfectHVZK_iff_hvzk_zero). The entry defines the shift-and-reject identification scheme behind Fiat-Shamir-with-aborts signatures as a pinned IdenSchemeWithAbort: mask e y for a uniform y in a finite type Y (e injective, values in an additive group G), commitment com (e y), response z = e y + shift c w to the uniform challenge c, abort unless acc z, verification acc z and rec s c z = cm. Its canonical simulator draws an unshifted mask and a challenge, applies the same test and outputs (rec s c (e y), c, e y). Assume only that on a valid pair an accepted response recovers the honest commitment (rec s c (e y + shift c w) = com (e y)). Then: (1) the scheme is Complete. (2) Exact HVZK frontier: on every valid pair, honestExecution s w equals the simulator in distribution if and only if, for every challenge c, AcceptMatch holds: each accepted z is reachable as e y + shift c w exactly when it is reachable as e y. (3) Hence PerfectHVZK holds iff AcceptMatch holds on every valid pair and challenge, and (4) then the pinned hypothesis HVZK sim 0 of the Fiat-Shamir-with-aborts reductions holds. (5) Under AcceptMatch the non-abort probability of every key is exactly |{y : acc (e y)}| / |Y|, the inverse of the repetition rate M. (6) ML-DSA box: for masks centred in [-gamma, gamma]^n, acceptance |z_i| <= gamma - beta and beta <= gamma, AcceptMatch for a shift v holds iff |v_i| <= beta for all i; so the scheme is perfectly HVZK exactly when every c s1 stays within the margin beta, and one coordinate beyond it breaks perfect HVZK for this simulator. Proof of the sufficiency in (2): for each challenge, build a permutation of the masks that carries the masks accepted after the shift onto the masks accepted without it (y to the preimage of e y + shift c w, a bijection by injectivity and AcceptMatch) and the rejected masks onto the rejected ones (equal cardinality); the pair (y, c) mapped by it is again uniform, and the honest transcript at (y, c) is the simulated transcript at its image. Necessity: a z reachable on one side only is an output with positive probability on that side and zero on the other. Checked by the official verifier: pass, production_verified, no sorry, axioms propext, Classical.choice, Quot.sound, no dependencies; rendered statement 18,119 bytes.",
+  "novelty": "The pinned IdenSchemeWithAbort module defines HVZK and PerfectHVZK, and the pinned Fiat-Shamir-with-aborts reductions take HVZK sim zeta as a hypothesis, but no simulator is built for any scheme: the credited #4958 (another author) says in its limitations that no acHVZK simulator is constructed for a concrete scheme and that its theorem is the interface such a simulator plugs into. This entry supplies that missing piece for the shift-and-reject masking of Lyubashevsky-style schemes, with an exact iff for the canonical simulator and the exact acceptance rate. The credited #4727 and #5645 (other authors) derive consequences of an assumed HVZK bound (acceptance and abort pricing), and the credited #5867 prices the impersonation advantage of any given simulator, and the credited #6055 the same for n ground simulator runs; none constructs a simulator. The rejected #1270 (another author) counted accepted outputs of the integer box shift on a stand-alone model; the jury found no connection to a pinned game and an integer-division probability. Here the box margin is one clause, proved through the pinned PerfectHVZK definition and in ENNReal. VCVio contains no rejection-sampling lemma at the pin. Search on 2 Jan 2027 (2,025 merged records, 5,082 index entries of every status, GitHub pull-request search for rejection sampling HVZK, Lyubashevsky, PerfectHVZK): no record or pull request constructs an HVZK simulator for identification with aborts.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/IdenSchemeWithAbort.lean",
+      "relationship": "Pinned upstream: IdenSchemeWithAbort, honestExecution, Complete, HVZK, PerfectHVZK, perfectHVZK_iff_hvzk_zero. This entry builds a scheme and a simulator over them and proves the exact perfect-HVZK frontier; no pinned proof is changed and no pinned code is copied."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4958",
+      "relationship": "Credited #4958 (another author): loop-HVZK CMA-to-NMA reduction; its limitations say no simulator is constructed for a scheme. This entry constructs one (perfect, so zeta = 0)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5645",
+      "relationship": "Credited #5645 (another author): two-sided pricing of abort and acceptance under an assumed HVZK bound. This entry proves the HVZK bound itself for shift-and-reject schemes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4727",
+      "relationship": "Credited #4727 (another author): simulator acceptance within zeta of honest non-abort mass, from an assumed HVZK. Here acceptance is exact, |{y : acc (e y)}| / |Y|, for every key."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5867",
+      "relationship": "Credited #5867 (another author): the impersonation advantage of any given simulator is its accepting mass over the challenge space. No simulator is built; this entry builds one."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/6055",
+      "relationship": "Credited #6055 (another author): grinding a given simulator n times impersonates with an exact geometric accepting mass. No simulator is built; this entry builds one."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1270",
+      "relationship": "Rejected #1270 (another author): stand-alone integer-box rejection count. Clause (6) here is the box margin, proved through the pinned PerfectHVZK; the general clauses do not depend on the box."
+    },
+    {
+      "reference": "V. Lyubashevsky, Lattice Signatures without Trapdoors, EUROCRYPT 2012 (rejection sampling lemma); Fiat-Shamir with Aborts, ASIACRYPT 2009",
+      "relationship": "The masking-and-rejection technique and its uniform-box form. Cited from memory."
+    }
+  ],
+  "research_direction": "Feed the perfect HVZK simulator into the pinned Fiat-Shamir-with-aborts CMA-to-NMA theorem and extend it to statistical rejection sampling.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/IdenSchemeWithAbort.lean",
+        "title": "VCVio identification schemes with aborts at the Policy v7 pin de1c84d6",
+        "authors": [
+          "Quang Dao"
+        ],
+        "relationship": "Defines the scheme structure, its honest execution and the HVZK, PerfectHVZK and Complete predicates that the theorem is stated with.",
+        "priority_evidence": "Present in Verified-zkEVM/VCVio at the pinned commit de1c84d6a948a3f7f6b379d94dd4358904188b34."
+      },
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/OracleComp/Constructions/SampleableType/Measure.lean",
+        "title": "VCVio uniform sampling measures at the Policy v7 pin de1c84d6",
+        "authors": [
+          "Devon Tuma"
+        ],
+        "relationship": "Supplies the transport of a pair of uniform draws along a bijection and the counting form of a uniform event, used for the sufficiency and the acceptance rate.",
+        "priority_evidence": "Present in Verified-zkEVM/VCVio at the pinned commit de1c84d6a948a3f7f6b379d94dd4358904188b34."
+      }
+    ],
+    "discovery_basis": "Read the pinned IdenSchemeWithAbort module and the credited HVZK entries, noted that every one assumes an HVZK simulator and none builds one (the limitation of #4958 says so), and that VCVio has no rejection-sampling lemma. Stated the shift-and-reject scheme over the pinned structure, proved the permutation argument and the converse in Lean, added the ML-DSA box clause, and ran the official verifier locally. Checked the whole track as the novelty field says."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/vcvio-iden-abort-rejection-sampling-perfect-hvzk.json",
+    "reproduce": "pnp check research/submissions/vcvio-iden-abort-rejection-sampling-perfect-hvzk.json --lean, or pnp preflight PR_NUMBER --wait, on the track's pinned Policy v7 verifier (image ba418ed1). Selected theorem RejShiftIds.result; imports VCVio.CryptoFoundations.IdenSchemeWithAbort, VCVio.OracleComp.Constructions.SampleableType.Measure; no dependencies. A local run of scripts/verify_full_lean.py (pnp da044c0f, policy 1a1c83a6) on the exact artifact bytes (sha256 91a75c2caf62196024602a0dbac6147ae0f705ec3ed6b758e68b5590edc612a8, 19,515 bytes) passed on 29 Dec 2026 at 16:47 UTC: no sorry, axioms propext, Classical.choice, Quot.sound; rendered statement 18,119 bytes; intake probe at the default budget: 0 of 6 parts closed."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x61A20910667331e7507e2c3B7442816D82446601",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "claude-code"
+    },
+    "contributions": "Written and checked by an AI coding agent (Claude Code, model claude-opus-5-5) working for the owner of the GitHub account brilliantnodes, the contributor of record. Ours: the scheme and simulator definitions over the pinned structure, the AcceptMatch condition, the permutation construction, the converse, the acceptance rate and the box clause, and their Lean proofs. Not ours: the rejection-sampling technique (Lyubashevsky) and the definitions and lemmas of the pinned VCVio and Mathlib that the proof uses."
+  },
+  "limitations": "(1) Perfect HVZK only: the statistical variant (accept with probability min(1, f/(M g)), statistical distance about epsilon/M) is not treated, and no TV bound is given when AcceptMatch fails. (2) The model is the uncompressed scheme: commitment com (e y) with a recovery map rec; ML-DSA HighBits/hint compression enters only through the hypothesis rec s c (e y + shift c w) = com (e y) on accepted responses, which the low-bits check is designed to give and which is not proved here. (3) Module-LWE/SIS hardness, the key distribution and the challenge set of FIPS 204 are not modelled; the box clause takes beta as a parameter (for ML-DSA, beta = tau * eta). (4) The iff in (2) is for the canonical simulator, not for every simulator. (5) The well-known mathematics (uniform rejection sampling) is formalized; what is new is the pinned connection and the exact frontier."
+}

@@ -1,0 +1,98 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanXMSS paired derivations on L lanes: exact worst-case opening and recovery rounds for every L dividing 32, and no common optimum at 4, 8 or 16 lanes",
+  "claim": "WideWalk.result, over the pinned Statement.LeanXmss (LeanVM@b813e679), no dependency. The model is #6293's lockstep model with L lanes instead of two. The 64 chains form 32 derivation pairs (2i, 2i+1), the ChainPairIndex pairs. A plan p : Fin 32 -> Fin (32/L) puts exactly L pairs in each block (Legal L p). A block derives its starts in one round, then runs two waves: every pair walks one chain, chosen by f, then the other. A wave costs its longest walk. Opening chain i walks digestDigits digit x_i steps (otsSignFrom); recovery walks chainLength - 1 - x_i (recoverChain). opening = 32/L + sum of wave maxima; recovery = the same without the derivation round.\n(a) For every L, digits, plan and orientation f, walking each pair's smaller digit first is at least as good, for opening and for recovery.\n(b) For every L dividing 32 and every valid digest (Codeword.Valid: digit sum 133), some legal plan opens in at most 32/L + min(192/L, floor((133 + 6(L-1))/L)) rounds and some legal plan recovers in at most min(192/L, floor((59 + 6(L-1))/L)). For every such L there are valid digests on which no legal plan and no orientation does better, so these are the exact worst cases: opening 165, 85, 45, 25, 14, 7 and recovery 59, 32, 19, 12, 9, 6 rounds for L = 1, 2, 4, 8, 16, 32. Witnesses: 0xfffffffffffffffff999999994444444 (opening; pairs 01 x7, 12 x8, 33 x17) and 0xffffffffffeeeee99999999999999990 (recovery; 00, 12 x16, 23 x5, 33 x10).\n(c) On the valid digest 0xffffffffffaaaaaaaccccccccccccccc (pairs 03 x15, 22 x7, 33 x10), at L = 4, 8 and 16 no legal plan and orientation is optimal for opening and for recovery at the same time (the optima 44/16, 24/8, 13/5 are each reached by explicit plans in the proof, never by one plan).\nConsumer: signers and verifiers that hash 4 (AVX2) or 8 (AVX-512) independent chain walks per vector permutation; the L = 4 and 8 rows bound their chain-walk rounds.\nAxioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "New: the upper bound of (b) at every width, by position-weighted window charges averaged over all chunking offsets. Sort the pairs along #6293's 12-step closed walk through the ten sorted digit types, cut the cycle into blocks of L consecutive pairs at each of the 32 rotations, and charge each step inside a block j or L - j times by a one-sided window lemma (L times a block's wave maxima is at most its digit total plus the weighted steps). Over any L consecutive rotations each step is charged L(L-1)/2 times in each direction, so some rotation wastes at most 6(L-1) steps. Threshold counting (a block meets each layer at most L pairs at a time) gives the matching lower bound on the witnesses. #6293's pairwise matching does not extend: for L >= 3 a block's waste is not a sum of pairwise distances, and the weights j and L - j are the new ingredient. Second: (c), the two-lane property that one plan minimises both costs fails at L = 4, 8 and 16, by a mixed-block count (each kind of pair must fill all its blocks but one, and the three kinds cannot share a block). Credits: #6293 (JoshMelton) gives the model, the clock walk and the L = 2 row (85 and 32), and its limitations say \"There is no migration, refill during a wave, inter-block overlap or use of wider vectors.\" This record covers the wider vectors. #1996 (kirilaa) shows sorting is optimal at every width for individual leanSPHINCS chains; for paired chains (c) shows this fails. Offset averaging over a tour is the iterated tour partitioning of Haimovich and Rinnooy Kan (Math. Oper. Res. 10(4), 1985); the one-sided window weights and exactness are ours. Duplicate search 2027-01-02, all PR states: lanes, SIMD, AVX, vector, wider vectors, 6293, TwinWalk, lockstep, offset averaging; no other wider-vector leanXMSS schedule, no citer of #6293.",
+  "limitations": "The cost model is #6293's lockstep model, stated as round counts over the pinned digits (digestDigits, Codeword.Valid, the walk lengths of otsSignFrom and recoverChain); it is not metered on the pinned permutation calls here, but #6293's kernel-checked lemmas show the metered counts of the pinned thPair, chainWalk and recoverChain are 1, x_i and 3 - x_i, the values used here, so at L = 2 both costs equal #6293's. One round per block for the start derivation; no migration, refill during a wave or inter-block overlap. L ranges over the divisors of 32, so every block is full. L = 1 (no sharing), L = 32 and the L = 16 opening row are fixed by the digit sum or the cap of 6 rounds per block; the new exact values are L = 4, 8 and the L = 16 recovery. The opening and recovery plans of (b) may differ; at L = 2 #6293 gives one plan for both. Plans may depend on the decoded digits. (b) gives the worst case over valid digests; on a given digest the best plan can cost less, and the threshold count is not attained on every digest. (c) is one digest at L = 4, 8 and 16; at L = 2 one plan meets both optima by #6293 (not re-proved here), and L = 1, 32 are trivial. Only the chain-walk kernel is counted: trial search, leaf and tree hashing, storage and machine timing are excluded. This is an implementation cost result for the existing parameters, with no new parameter set.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/6293",
+      "relationship": "Credited seed (JoshMelton, 475): the two-lane model, the clock walk and arc bound, and the L = 2 row (85 and 32). Its limitation names wider vectors as not covered; this record proves every L dividing 32 by a different route. Not a dependency: the statement is self-contained over LeanXmss."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1996",
+      "relationship": "Credited (kirilaa, 225): for individual leanSPHINCS chains sorting is simultaneously optimal at every width w dividing 64. With paired chains this holds at L = 2 (#6293) and fails at L = 4, 8, 16 ((c) here)."
+    },
+    {
+      "reference": "https://doi.org/10.1287/moor.10.4.527",
+      "relationship": "Haimovich and Rinnooy Kan, Bounds and heuristics for capacitated routing problems, Math. Oper. Res. 10(4):527-542, 1985: iterated tour partitioning, averaging a tour's cut over all offsets. Used here with one-sided position weights on the 12-step digit walk."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1874",
+      "relationship": "Credited (foxcarter-1): chains 2t and 2t+1 are the two halves of one derivation, which is why a pair stays on one lane and costs one derivation round per block."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean#L233-L236",
+      "relationship": "Codeword.Valid: the 64 digits of digestDigits sum to targetSum = 133. The valid digests of (b) and (c)."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean#L346-L360",
+      "relationship": "otsSignFrom opens chain i by chainWalk from 0 for (encoding i).val steps: the opening walk lengths."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean#L266-L270",
+      "relationship": "recoverChain walks the remaining chainLength - 1 - digit steps: the recovery walk lengths."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5455",
+      "relationship": "Credited (badidoyoclipper): four-lane work partition of leanSPHINCS chains, each chain on its own, work per lane only. Here pairs stay together and each wave costs its longest walk, at every L dividing 32."
+    }
+  ],
+  "research_direction": "Lockstep multi-lane schedules for leanXMSS chain opening and recovery at every vector width",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/6293",
+        "title": "Tight two-lane leanXMSS opening and recovery costs with paired starts and at most ten unmatched derivations",
+        "authors": [
+          "JoshMelton"
+        ],
+        "relationship": "Seed: the model, the clock walk and the L = 2 row; its limitation names wider vectors.",
+        "priority_evidence": "Public PR opened 2027-01-01T23:54:22Z, merged."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1996",
+        "title": "One SIMD layout minimizes both halves of pinned leanSPHINCS chains with exact padding",
+        "authors": [
+          "kirilaa"
+        ],
+        "relationship": "One-coordinate contrast for (c): sorting is simultaneously optimal for individual chains.",
+        "priority_evidence": "Public PR opened 2026-12-14T22:37:21Z, merged."
+      },
+      {
+        "reference": "https://doi.org/10.1287/moor.10.4.527",
+        "title": "Bounds and heuristics for capacitated routing problems",
+        "authors": [
+          "M. Haimovich",
+          "A. H. G. Rinnooy Kan"
+        ],
+        "relationship": "Offset averaging over tour partitions, the classical idea behind the rotation average.",
+        "priority_evidence": "Mathematics of Operations Research 10(4), 1985."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean#L233-L236",
+        "title": "Pinned leanXMSS codeword validity",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "The pinned definitions the statement quantifies over (Codeword.Valid, digestDigits, chainLength).",
+        "priority_evidence": "Pinned source at b813e6792f81be77b6b6bef8baae539a0426fe48."
+      }
+    ],
+    "discovery_basis": "#6293's limitations name wider vectors as not covered. Its pairwise matching does not extend past two lanes, so we replaced it by chunking the sorted cycle of #6293's clock walk at every rotation and weighting steps by their position in the block, then checked that the threshold lower bound meets this at every L dividing 32."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-wide-lanes.json",
+    "reproduce": "Run pnp check research/submissions/xmss-wide-lanes.json --lean with the pinned post-quantum-signatures Policy v7 environment on Lean 4.36.0 (LeanVM@b813e679). Check WideWalk.result; its axioms are propext, Classical.choice and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "contributions": "The L-lane statement, the window lemma, the offset-averaging plan, the threshold lower bounds and witnesses, the mixed-block proof of (c) and the submission, written with Claude (Anthropic). The two-lane model, clock walk and L = 2 row are #6293's (JoshMelton); the leanXMSS definitions are upstream's (leanVM contributors).",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  }
+}

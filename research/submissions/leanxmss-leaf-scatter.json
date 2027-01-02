@@ -1,0 +1,101 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Scatter out-of-order leanXMSS endpoints into live Keccak lanes with one carry word",
+  "claim": "A leanXMSS leaf has four header lanes and 128 endpoint lanes. Window j accepts exactly the producers i with floor((4+2i)/17)=j, once each, in any order. Scatter.result proves three properties. Concatenating the eight schedules gives a permutation of the 64 chain indices. For any pure endpoint producer and any pure Keccak state function, the concrete scatter loop gives exactly Verification.leafHash. Using recoverChain as the producer in the successful decode branch gives exactly Verification.verifyFields, including failed decoding, path reconstruction and root comparison.\n\nFor each producer the loop extracts the low and high 64-bit halves directly from its 128-bit output. It XORs each into its assigned lane except for high halves crossing the block boundary at indices 6, 23, 40 and 57. One UInt64 carries these halves, one at a time, to the next block. The proof identifies every written slot after an arbitrary prefix of completions, including preservation of all capacity lanes, then identifies the full pre-permutation state at every block with native byte absorption. Padding is folded into the final prefill.",
+  "novelty": "An implementation with parallel chains need not collect a full endpoint table or impose chain-index order within each rate block. The scatter invariant describes a subset of completed producers with holes. It works even when the split endpoint completes first and the intervening capacity lanes must be left untouched. Extraction is proved against the pinned little-endian byte definition bit by bit. The native program and the optimized program agree for every pure state function. No special permutation property, signature validity or recomputation premise is used.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3012",
+      "relationship": "Gathers in order from a completed endpoint table. The scatter loop calls a producer once at its scheduled position and XORs both halves into the live state or carry, without constructing that table."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4631",
+      "relationship": "Feeds an ordered stream of endpoints to a general block sink. The present state holds the lane contributions of a non-prefix subset, with no pending endpoint bytes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5168",
+      "relationship": "Studies order-preserving producer fusion and resumable cursors with pending bytes under monadic effects. We use pure functions and allow every permutation of completions inside a window."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/6076",
+      "relationship": "Uses the first leaf block that needs each chain as a deadline. Here that block determines a concrete scatter operation. The proof connects those operations, the four carries, and the final padding directly to native verification."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/6113",
+      "relationship": "Keeps a leanSPHINCS digest in lanes within each chain. Our result concerns consuming many independently completed leanXMSS chains across multiple Keccak rate boundaries."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1640",
+      "relationship": "Counts which openings the verifier reads. Our permutation certificate and byte-to-word refinement justify different orders of consuming those openings."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/6293",
+      "relationship": "Our earlier two-lane matching proof optimizes openings and complementary chain walks. It excludes leaf compression, which is the subject here."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean#L259-L313",
+      "relationship": "Reference implementation for the recovery callback, endpoint serialization, codeword branch and native verifier. The exact Keccak byte stream and padding are specified by Statement.Keccak at the same revision."
+    }
+  ],
+  "research_direction": "Streaming verification schedules and bounded endpoint storage in pinned leanXMSS.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3012",
+        "title": "Gather leanXMSS leaf bytes directly into Keccak lanes with exact effect preservation",
+        "authors": [
+          "alaminvyn"
+        ],
+        "relationship": "Gathers in order from a completed endpoint table. The scatter loop calls a producer once at its scheduled position and XORs both halves into the live state or carry, without constructing that table.",
+        "priority_evidence": "Public PR opened 2026-12-19T05:13:26Z."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4631",
+        "title": "Fuse ordered HashSig endpoint computation into a block sink with exact native leaf payload and monadic effects",
+        "authors": [
+          "kirilaa"
+        ],
+        "relationship": "Feeds an ordered stream of endpoints to a general block sink. The present state holds the lane contributions of a non-prefix subset, with no pending endpoint bytes.",
+        "priority_evidence": "Public PR opened 2026-12-25T02:32:54Z."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5168",
+        "title": "leanXMSS and leanSPHINCS streaming: a complete two-producer criterion for uniform resumable cursor equality",
+        "authors": [
+          "helvb"
+        ],
+        "relationship": "Studies order-preserving producer fusion and resumable cursors with pending bytes under monadic effects. We use pure functions and allow every permutation of completions inside a window.",
+        "priority_evidence": "Public PR opened 2026-12-26T23:39:37Z."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/6076",
+        "title": "Exact shared-lane deadlines for leanXMSS batches through all eight leaf blocks and 32 path hashes",
+        "authors": [
+          "Jackten"
+        ],
+        "relationship": "Uses the first leaf block that needs each chain as a deadline. Here that block determines a concrete scatter operation. The proof connects those operations, the four carries, and the final padding directly to native verification.",
+        "priority_evidence": "Public PR opened 2026-12-31T16:31:17Z."
+      }
+    ],
+    "discovery_basis": "Inspected the pinned LeanVM definitions and compared the signatures evidence ledger, open research PRs, recent PRs, ETHPQ bricks and public leanVM issue searches for out-of-order leaf consumption, scatter, lanes, endpoint fusion, leaf deadlines and verification schedules. Read the closest implementations and claims. This review cannot establish global priority."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-leaf-scatter.json",
+    "reproduce": "Run pnp check research/submissions/leanxmss-leaf-scatter.json --lean with the pinned post-quantum-signatures Policy v7 environment on Lean 4.36.0. Check Scatter.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x64Fd8122a56C09a6219C515d9261817D31E97Dd6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Developed with Codex. Designed the split-word scatter loop and proved slot placement, byte refinement, a schedule permutation, carry and padding correctness, native leaf equality and full field-verification equality. Ran differential checks against the pinned implementation."
+  },
+  "limitations": "Each list is a supplied completion order for one fixed window. The proof does not move work between windows, model races between workers or preserve arbitrary producer effects. Writes are serialized. One carry word describes the explicit data carried alongside the native permutation state across windows. This excludes the schedule, header, producer workspace, current endpoint, ephemeral vectors and allocator behavior. The functional implementation need not mutate in place. No measured speedup, memory lower bound or new security property is claimed."
+}

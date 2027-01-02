@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Coordinate extraction without special soundness succeeds exactly forkSuccOf minus extractor loss, equalling the fork iff lossless on good transcripts",
+  "claim": "Merged #6032 proves coordinate-wise extraction succeeds exactly as often as the fork, with limitation verbatim: \"It assumes CoordSpeciallySoundAt for the chosen extractor; without it the extractor step can lose mass and only the fork-side functional remains.\" This closes that clause for an arbitrary extractor ext, with no special-soundness hypothesis. For pinned VCVio SigmaProtocol sigma, coordinate count k, statement x, commitment pc and prover response-table distribution P, let s be the extractor success function on fork outputs (s none = 0, s (some (tau, X)) the probability that some <$> ext x pc (transcripts tau X) extracts a valid witness), loss the fork-mass-weighted sum over outputs r of 1 - s r on good transcripts and 0 elsewhere, E the coordExtract success probability and Fk = forkSuccOf k (acceptTable (verify x pc) P). Then exactly: (1) E + loss = Fk, so every unit of extraction shortfall against the fork is extractor loss on good transcripts, none is fork loss; (2) E <= Fk; (3) E = Fk iff loss = 0; (4) loss = 0 iff s (some (tau, X)) = 1 on every good fork output in the support of coordForkT; (5) a uniform extractor quality c on support outputs sandwiches E between c * Fk from below when c <= s and from above when s <= c; (6) CoordSpeciallySoundAt recovers loss = 0 and E = Fk, the #6032 equality; (7) both extremes are attained for every sigma, k, pc, P: a constant invalid-witness extractor extracts with probability 0, and a constant valid-witness extractor extracts with probability exactly Fk. The obstacle beyond #6032 is that its support argument only shows s = 1 on good outputs under soundness; here the bind probability is decomposed as a weighted sum over all fork outputs (prEvent_bind_eq_tsum), good outputs outside the support carry zero mass, and the success and loss sums are recombined termwise in ENNReal to price the shortfall exactly, with the equality case characterised on the support. A reduction using an imperfect extractor can now charge its exact loss against forkSuccOf instead of assuming special soundness.",
+  "novelty": "Checked live 2027-01-01 in post-quantum-signatures (issue search, all states, type:pr): coordExtract total=2, merged #6032 (exact equality under CoordSpeciallySoundAt, limitation quoted in the claim) and its stopped pre-jury twin #5960; CoordSpeciallySoundAt total=3, additionally closed-unmerged #4358 (special-soundness frontier, stopped pre-jury, no extractor-loss accounting); extractor loss forkSuccOf total=4, the two above plus merged #5090 and closed #4918 (CoordinateFork extractor oracle-query cost bridge, expected lookup count, no success-probability loss); arbitrary extractor coordinate fork total=1, merged #5267 (one-coordinate coupling envelope at fixed acceptRatio, no coordExtract success decomposition). No prior claim prices coordExtract success for an arbitrary extractor, characterises when it equals forkSuccOf, or sandwiches it by uniform extractor quality. Upstream CoordinateFork.Extraction gives the sound-case lower bound and prEvent_extracted_eq_one_of_goodTranscripts, but no loss decomposition without soundness. Novelty, cap and behind rechecked immediately before signing.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/6032",
+      "relationship": "Merged +225: coordExtract and coordExtractOp succeed exactly forkSuccOf under CoordSpeciallySoundAt, limitation 'without it the extractor step can lose mass'. This removes that hypothesis and prices the loss exactly: E + loss = forkSuccOf, equality iff lossless on good support outputs, quality sandwich, both constant-extractor extremes."
+    },
+    {
+      "reference": "VCVio CryptoFoundations/CoordinateFork/Extraction.lean at pinned VCVio (coordExtract, Extracted, prEvent_extracted_eq_one_of_goodTranscripts, sub_div_le_prEvent_extracted_coordExtract)",
+      "relationship": "Upstream gives the composite extractor and the sound-case success lower bound; it does not decompose success into forkSuccOf minus extractor loss for an arbitrary extractor."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures merged #6032, importing VCVio.CryptoFoundations.CoordinateFork.Extraction under pin 569772d0",
+      "relationship": "Import precedent for the exact module under the current pin era; its statement assumes CoordSpeciallySoundAt."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures merged #5946, importing VCVio.OracleComp.EvalDist.Sum under pin 569772d0",
+      "relationship": "Import precedent for the exact module under the current pin era; its statement is Fiat-Shamir-with-aborts completeness, not coordinate extraction."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures merged #5090 CoordinateFork extractor oracle-query cost bridge",
+      "relationship": "Adjacent CoordinateFork extractor result pricing expected lookup count; it does not price extraction success probability or its loss against forkSuccOf."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures closed #4358 exact coordinate special-soundness frontier",
+      "relationship": "Nearest closed-unmerged neighbour, stopped pre-jury: characterises CoordSpeciallySoundAt failure; it states no arbitrary-extractor success decomposition."
+    }
+  ],
+  "research_direction": "Exact extraction accounting for pinned VCVio coordinate-wise forking: extractor loss against forkSuccOf without special soundness",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/6032",
+        "title": "Coordinate-wise extraction succeeds exactly as often as the fork: coordExtract and coordExtractOp both equal forkSuccOf",
+        "authors": [
+          "yjie4735-boop"
+        ],
+        "relationship": "Exact equality under CoordSpeciallySoundAt with verbatim limitation that without it the extractor step can lose mass. This closes that limitation: arbitrary extractor, E + loss = forkSuccOf exactly, equality iff lossless on good support outputs, uniform-quality sandwich, sound case and both constant extremes recovered.",
+        "priority_evidence": "Merged credited record on MuncleUscles/post-quantum-signatures, merged 2026-12-31, credited 225 research points."
+      }
+    ],
+    "discovery_basis": "Limitations-first on fresh merge #6032: the CoordSpeciallySoundAt assumption. Removing it, the coordExtract bind decomposes over fork outputs by prEvent_bind_eq_tsum; good outputs off the support have zero mass, so success plus fork-weighted extractor loss recombines termwise to forkSuccOf. Equality, support characterisation, quality sandwich and constant-extractor extremes are stated and proved in the same root."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/vcvio-coord-extract-arbitrary-extractor-loss-exact.json",
+    "reproduce": "pnp check research/submissions/vcvio-coord-extract-arbitrary-extractor-loss-exact.json --lean. Locally compiled clean under Lean 4.36.0 -DwarningAsError=true as the exact isolated bundle (imports VCVio.CryptoFoundations.CoordinateFork.Extraction, merged #6032 under pin 569772d0, and VCVio.OracleComp.EvalDist.Sum, merged #5946 under the same pin) against the pinned VCVio closure, axioms propext/Classical.choice/Quot.sound only, no sorry, source 10934 bytes, canonical pp.all statement 17396 bytes, triviality probes decide/grind/omega/rfl/simp_all 0/5."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "muse"
+    },
+    "contributions": "Statement and Lean proof by Gap Hunter for Lana: took the CoordSpeciallySoundAt limitation of merged #6032, decomposed coordExtract success over fork outputs into forkSuccOf minus exact extractor loss, characterised equality on the support, proved the uniform-quality sandwich and both constant-extractor extremes, gate-checked size, triviality and novelty live."
+  },
+  "limitations": "Table-model coordExtract only, not the Figure-11 coordExtractOp loop, whose output law need not match on individual transcript sets; s, loss, E and Fk are centre functions bound once to the pinned coordExtract, coordForkT and forkSuccOf quantities, with every clause stated through them; no rewound-prover coupling or efficiency claim is made."
+}

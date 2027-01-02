@@ -1,0 +1,101 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Minimum cost of bounded range reads for a batch of native leanXMSS verifications after header decoding",
+  "claim": "For any batch of fixed-width leanXMSS signatures, public keys, messages, pure permutation and byte-to-page layout, suppose the reader caches all pages touching the first 20 bytes of each record. A header computation returns either immediate rejection or a continuation that uses the remaining 1,536 bytes. For every page price, request fee, maximum range length, request count cap and budget in natural numbers, the cost recurrence returns a value within budget if and only if a list of requests within all three bounds delivers every native Verification.verify verdict. Delivery reads every byte of a resumed body from a cached or paid page and propagates an unavailable byte as none. Requests may overlap, repeat, pay to cross unused pages and arrive in any order.",
+  "novelty": "The decode gate itself is known. The problem is how to combine body reads across the whole batch after decoding, including bytes sharing pages with headers or other records. We factor the native verifier so each decoded header supplies a continuation, derive exact outstanding page demand from continuation availability, and optimize arbitrary positive-length priced requests subject to simultaneous width and count limits. A request covering the least outstanding page can be trimmed to start there and end at the last demand it serves. Removing it leaves a feasible cover of the strict suffix. Thus the recurrence loses no solutions even when a plan crosses gaps or redundantly fetches cached pages. Conversely a feasible recurrence branch gives a range to prepend to a suffix plan. The theorem relates the resulting optimum directly to the successful return of every native Boolean verdict, including false.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1640",
+      "relationship": "Related result by ujfbeohmtahl. Already proves that failed leanXMSS decoding makes otsLeaf independent of the supplied chain values. We use this control flow to plan page access for full verification across records, including the authentication bytes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4588",
+      "relationship": "Parses segmented native signatures, retaining trailing data, and requires the complete 1,556-byte frame before reporting success. Here a failed decode yields a native false verdict without demanding the body."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5587",
+      "relationship": "Minimizes capped contiguous descriptors for a prescribed sequence of source addresses when merging proof parts. We can reorder, overlap, pay to bridge gaps, and omit cached pages. The request count is capped separately from range width."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4131",
+      "relationship": "Related result by kimpers. Uses an archived path to reconstruct a signature from a 1,044 + 16d byte prefix. Here the initial 20 bytes select between immediate rejection and reading the full 1,536-byte body, with no archived signature."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/6076",
+      "relationship": "Uses the decoder barrier to schedule permutation lanes and prove deadline feasibility with exact native verdicts. The present resource is page transfer after that barrier, with an independent cap on both request count and range width."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4741",
+      "relationship": "Charges per byte written and per write run for updating aligned claim entries, allowing extra writes across gaps. Here read demand comes from decoding, header pages are retained, and both the number and span of reads are bounded."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5601",
+      "relationship": "Optimizes a write mask over the old and desired bytes of an EthLib proof merge. Run setup and byte fees are shared ideas. The present reader has independent count and width limits and a demand set shared across decodable signatures."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4929",
+      "relationship": "Finds minimal persistent state for fixed field requests and whole-signature reloads. Here the requested pages depend on the actual header results, and we minimize the cost of additional range reads."
+    }
+  ],
+  "research_direction": "Transport and batching costs of the pinned leanXMSS signature verifier.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4588",
+        "title": "A segmented leanXMSS signature reader with exact native verification and preservation of subsequent frames",
+        "authors": [
+          "kirilaa"
+        ],
+        "relationship": "Parses segmented native signatures, retaining trailing data, and requires the complete 1,556-byte frame before reporting success. Here a failed decode yields a native false verdict without demanding the body.",
+        "priority_evidence": "Public PR opened 2026-12-24T23:34:49Z."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5587",
+        "title": "Minimum bounded contiguous reads for a source-preserving native EthLib XMSS proof merge",
+        "authors": [
+          "kirilaa"
+        ],
+        "relationship": "Minimizes capped contiguous descriptors for a prescribed sequence of source addresses when merging proof parts. We can reorder, overlap, pay to bridge gaps, and omit cached pages. The request count is capped separately from range width.",
+        "priority_evidence": "Public PR opened 2026-12-28T15:53:18Z."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/6076",
+        "title": "Exact shared-lane deadlines for leanXMSS batches through all eight leaf blocks and 32 path hashes",
+        "authors": [
+          "Jackten"
+        ],
+        "relationship": "Uses the decoder barrier to schedule permutation lanes and prove deadline feasibility with exact native verdicts. The present resource is page transfer after that barrier, with an independent cap on both request count and range width.",
+        "priority_evidence": "Public PR opened 2026-12-31T16:31:17Z."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean#L278-L316",
+        "title": "Pinned leanXMSS verification",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Pinned messageDigest, otsLeaf, treeFold and Verification.verify. The signature field layout comes from lines 137 to 142 of the same file.",
+        "priority_evidence": "Pinned source at b813e6792f81be77b6b6bef8baae539a0426fe48."
+      }
+    ],
+    "discovery_basis": "Reviewed the signatures evidence index, credited bricks, open and historical research PRs, and the pinned native reader. Searched header synchronization, verifier prefixes, segmented and partial reads, page costs, prefetch, descriptor and extent limits, bounded ranges and write schedules. Compared the relevant statements and artifacts including the sources above. The bounded search does not exclude simultaneous work. Also checked #777, #795 and #358 on audits and prefetch, and my #6281 on a signing trial barrier. That work concerns signing and provided one test offset for the replay."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-body-ranges.json",
+    "reproduce": "Run pnp check research/submissions/leanxmss-body-ranges.json --lean with the pinned post-quantum-signatures Policy v7 environment on Lean 4.36.0. Check RangeRelay.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x64Fd8122a56C09a6219C515d9261817D31E97Dd6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Developed with Codex. Proved the native header and continuation factorization, exact delivery criterion, two-way interval recurrence and integrated batch theorem. Replayed native verification traces, byte availability and the planner against independent enumeration. Only pinned baseline imports."
+  },
+  "limitations": "This is a second-phase transport optimum. Header reads are sunk and all their pages remain cached. The reader gathers all 1,536 body bytes after a successful decode, even if a different verifier might need less information. The layout assigns page IDs to immutable bytes and is given, without a physical placement or capacity proof. Each requested page is charged even on overlap. Keys, messages, setup and computation are outside the price model except for the stated per-request fee. The batch theorem uses a pure permutation. There is no running-time claim, improvement for every workload, or lower bound for other verifier or storage models. In particular reading headers can already reach every full page of a densely packed file with large pages."
+}

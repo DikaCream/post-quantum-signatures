@@ -1,0 +1,88 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Absorbing weighted FORS coverage into an ordinary signing budget by binomial thinning",
+  "claim": "Let W be VCVio weightedTargetCoverBound h a k s q w and T(n) be targetCoverBound h a k n. All counts are natural. Assume q = 0 or the extended nonnegative weight w is at most one. Write b_t = C(q,t) w^t (1-w)^(q-t) and A_r(s,q) = sum_{t=0}^q b_t C(s+t,r). For any d with k <= s+1 and q*w*(s+d+1) <= d*(s+d+2-k), Lean proves A_r(s,q) <= C(s+d,r) for every r <= k and W <= T(s+d). Independently of the budget test, it proves W = sum_{t=0}^q b_t T(s+t). In the SLH-DSA application, s and q are the signing and hash query budgets and w = s/N for node alphabet size N > 0. For d = 1, 2*k <= s and 2*q*s <= N suffice for the coverage charge to be at most (q+1)*T(s+1): for q > 0, w <= 1 and q*w <= 1/2, so q*w*(s+2) <= s+3-k. With q = 0 the charge is already T(s).",
+  "novelty": "Instead of paying for all q weighted positions or interpolating between endpoints, one can use an existing certificate for T(s+d). Marking a retained position gives (r+1)*A_{r+1}(s,q) = (s-r)*A_r(s,q) + q*w*A_r(s+1,q-1) for r <= s and q > 0. Keeping d fixed in both branches bounds A_r(s,q) by C(s+d,r) for all r <= k under the stated test. The coefficient bound can fail already at k = s+2. At s = 12, k = 14, q = 2, d = 1 and w = 12/2^128, the cost test holds but A_14(12,2) = w^2 > C(13,14) = 0. For comparison with interpolation, at (h,a,k,s,q,w) = (1,4,2,4,16,1/32), multiplication by 65536 gives 1615 for W, 1920 for T(5) and 2080 for the interpolation upper bound. At w = 1/64 that upper bound is 1680 instead. In the pinned 128s example, k = 14, s = q = 2^64 and N = 2^128 give q*w = 1. The test admits d = 2 but not d = 1. These examples are arithmetic illustrations, not additional Lean conclusions.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/e17051e1b905b815cb6c8db13b9a375585082568/research/submissions/weighted-target-cover-interpolation-frontier.json",
+      "relationship": "The closest comparison bounds the same weighted sum by the chord between budgets s and s+q. The new inequality instead uses one ordinary budget s+d and retains every surjection count. Neither upper bound wins uniformly."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/7cf105d67301cfa8c947ad98e655e103ab762dd5/research/submissions/fips205-fors-lifetime-cert.json",
+      "relationship": "Derives binomial and Stirling moments for unweighted FORS occupancy and relaxes them using Touchard polynomials. Here thinning the weighted positions gives shifted choose coefficients. The main step bounds all of them with a common additive budget."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/fcb0d74fedd23d6056fa79a4c529684323f20753/research/submissions/hypertree-mixture-fors-exact.json",
+      "relationship": "Mixes transcript counts across hypertree instances according to how often a target instance is selected. Here the mixture acts on the weighted witness sum itself, without a model for transcript sampling."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/927634ed4a6fa1dc3f97a12caec824bb0cbfa0c6/research/submissions/keyed-hash-covering-surjection-coefficient-exact-frontier.json",
+      "relationship": "The surjection recurrence concerns a factor that stays fixed here. The zero classification at https://github.com/MuncleUscles/post-quantum-signatures/blob/1ffac541d12aaf51863a087e6ae49abe95c7422a/research/submissions/weighted-target-cover-bound-zero-frontier.json tests vanishing. Neither compares the positive coefficients to those at a larger ordinary budget."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/33d38ba0c4c87c8b1b4b57b38c7922560f9dff66/research/submissions/fors-target-cover-bound-matching-lower-bound.json",
+      "relationship": "Gives a matching lower bound for ordinary target coverage. The randomized-key query bound at https://github.com/MuncleUscles/post-quantum-signatures/blob/6b81d1a1946ef2327406ca604f1a06a485c4f0dd/research/submissions/itsr-query-bounded-random-oracle-randomized-keys.json and separated coverage transport at https://github.com/MuncleUscles/post-quantum-signatures/blob/959a544715d1928b6c58482b3d5ade0546c1bf30/research/submissions/separated-coverage-rom-transport-frontier.json also use ordinary coverage. The question here is how far to increase its budget to pay for weighted positions."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/HashSigTest/SLHDSA/Target.lean#L160",
+      "relationship": "The pinned test bounds each term by a power sum for s >= 1 and q*w <= 1. The small numeric identity at https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVioTest/CryptoFoundations/KeyedHashCovering.lean#L233 treats one position of each kind. The SHAKE test at https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/HashSigTest/SLHDSA/CoverageBound.lean#L156 checks the weighted charge. Here the comparison preserves the exact ordinary coefficients."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/a41b5be59c11d664002f6b885da940ec95a9c199/HashSig/SLHDSA/SHAKE128s/Quantum/Fors/Scores/Load.lean#L60",
+      "relationship": "This later real-valued Bernoulli factorial moment is related to the thinning calculation. It does not absorb the marked contribution into an ordinary cover bound. The later covering module at https://github.com/Verified-zkEVM/VCVio/blob/7f25479040899903fdb9fc831a6d699380655d87/VCVio/CryptoFoundations/HardnessAssumptions/KeyedHash/Covering.lean#L182 still distinguishes counting witnesses from giving the weight a probabilistic meaning."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/e782bdfc2eeefdd2e69e6743a44fe8dca5669e4b/reports/pr-4534-9cd790fa0628-a2ece2312c78.json",
+      "relationship": "The archived unweighted tightness argument, the transport argument at https://github.com/MuncleUscles/post-quantum-signatures/blob/e782bdfc2eeefdd2e69e6743a44fe8dca5669e4b/reports/pr-5180-dbbd6e022154-9822bf909d29.json and the moment identity at https://github.com/MuncleUscles/post-quantum-signatures/blob/e782bdfc2eeefdd2e69e6743a44fe8dca5669e4b/reports/pr-6212-1568a77cc0a4-901193fd6807.json do not give a budget comparison for the weighted term. Here the marked-position recurrence supplies one for the SLH-DSA bound."
+    }
+  ],
+  "research_direction": "Classical random-oracle query bounds for the FORS coverage term in SLH-DSA unforgeability",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "title": "Interleaved-target coverage of uniform digests",
+        "authors": [
+          "Alexander Hicks"
+        ],
+        "priority_evidence": "The pinned definitions and weight-one Vandermonde calculation precede the thinning identity.",
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/HardnessAssumptions/KeyedHash/Covering.lean#L856-L944",
+        "relationship": "Defines both witness sums and proves the endpoint identities. Budget monotonicity at https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/HardnessAssumptions/KeyedHash/CoveringEval.lean#L135 allows increasing either budget but does not exchange weighted positions for a smaller increase in the ordinary budget."
+      },
+      {
+        "title": "SLH-DSA in the random oracle model, and the security target",
+        "authors": [
+          "Alexander Hicks"
+        ],
+        "priority_evidence": "The pinned target specifies the charge independently of this comparison.",
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/HashSig/SLHDSA/Security/Target.lean#L243",
+        "relationship": "The coverage summand of securityBound fixes the weight s/N and multiplies the per-target bound by q+1. The other summand is unchanged."
+      },
+      {
+        "title": "The coverage bound and the security target of SLH-DSA",
+        "authors": [
+          "Alexander Hicks"
+        ],
+        "priority_evidence": "The pinned ideal-game theorem already bounds the event by the weighted sum with its target factor.",
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/HashSig/SLHDSA/Security/CoverageBound.lean#L220",
+        "relationship": "The fixed-seed ideal game gives this weighted charge under RomQueryBound. The new inequality can be composed with that result without changing the game."
+      }
+    ],
+    "discovery_basis": "Read the weight as thinning the q positions of a witness, then expand C(s+t,r) by Vandermonde. Marking a success in the resulting average yields a recurrence in r. The ratio of adjacent ordinary coefficients determines the budget test. The open moment calculations considered for comparison use different moment laws, not this simultaneous comparison of shifted coefficients."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fors-weighted-cover-binomial-thinning-budget-absorption.json",
+    "reproduce": "Run pnp check research/submissions/fors-weighted-cover-binomial-thinning-budget-absorption.json --lean with the pinned Lean 4.36.0 libraries and inspect result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Derived and formalized the budget inequality and binomial thinning identity in Lean with AI assistance."
+  },
+  "limitations": "The mixture is exact for the witness sum, not for the coverage probability or an adaptive transcript law. It does not formalize a full digest occupancy model or reprove the SLH-DSA reduction. The budget test is sufficient, not necessary. At k = 0 both bounds are one. For k > 0 and s = 0, W vanishes if q = 0 or w = 0. The cost test with d = 0 forces q*w = 0. No concrete implementation costs or quantum security claim are included."
+}

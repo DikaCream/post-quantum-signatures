@@ -1,0 +1,97 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Fiat-Shamir quantum forking: a harmonic bound for response-dependent second challenges",
+  "claim": "Fix a VCVio Sigma protocol over ProbComp with special soundness at pk, a generable relation, message, commitment and initial cache. Challenges and responses are finite, challenges are sampleable, and messages, commitments and challenges have decidable equality. On one finite-dimensional density matrix rho, each challenge selects a projective measurement with a response or refusal as outcome. Let A contain the pairs i = (c,r) for which the Fiat-Shamir verifier accepts with probability one when the cache at this message and commitment is set to c. Let R contain the ordered pairs (i,j) in A x A with distinct challenges. For the response branch B_i, put a_i = Re tr(B_i(rho)) and b_ij = Re tr(B_j(B_i(rho))). Let v_ij be the probability that the protocol extractor on these transcripts returns a witness satisfying the relation at pk. Take nonnegative weights k_ij = K(i,challenge(j)). For every pair in R with both a_i and a_j positive, require k_ij + k_ji > 0. With N challenges, set S = sum_A a_i, F = sum_R k_ij b_ij v_ij / N and D = sum_R 2 a_i a_j / (k_ij a_i + k_ji a_j), counting zero denominators as zero. Then max(0,S^2 - S)^2 <= N F D. For a uniform first challenge and stochastic rows of K, S/N is first acceptance and F is the probability of obtaining two accepting responses to distinct challenges and a valid witness.",
+  "novelty": "Recording a response can disturb the state even when acceptance is certain. The proof keeps each response projector T_i instead of combining all accepting outcomes. The real overlap C_ij = Re tr(T_i rho T_j) is symmetric, while the sequential probabilities b_ij and b_ji need not agree. Orthogonality removes exactly S from the same-challenge block. Two trace Cauchy-Schwarz bounds give C_ij^2 <= b_ij a_j and C_ij^2 <= b_ji a_i. Combining them before summation yields the harmonic factor in D and permits a zero transition in one direction. Special soundness makes v_ij one on R. For uniform switching to a different challenge each term of D is N-1 times a harmonic mean. As an illustration, start in a uniform superposition of L basis states. One challenge accepts the projection onto that state and the other accepts each basis outcome. Always switching gives S = 2 and D = 4L/(L+1). The bound gives (L+1)/(2L), the average of the two actual success rates 1 and 1/L. For L = 2, still switch after the projection but switch back only on the second basis outcome. Then D = 10/3 and the guarantee is 3/5 against actual success 5/8. These examples illustrate the formula and are not additional formal claims.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-theory/blob/4e9590752fd45db663a32ed69bebdd34d4b24262/research/submissions/t14-unruh-quantum-rewinding-extraction-frontier.json",
+      "relationship": "The closest rewinding bound uses one binary acceptance projector per challenge and independent uniform draws. Measuring a particular accepting response replaces the coherent acceptance branch by a collection of distinct branches. The second draw here can use that response."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-theory/blob/4a41a76034ec2159a6e9ce47bb1c463d4bc0acea/research/submissions/parallel-qrom-maxdepth-measure-reprogram-fiat-shamir-tight.json",
+      "relationship": "Mixed-state rewinding and measure-and-reprogram address the query stage. This result starts at a supplied commitment and state and bounds the cost of reading the responses there, not the cost of reaching that state."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/07b235f0ac0689256be1a7f5c7254ab1e05084d2/research/submissions/quantum-union-bound-sequential-projectors.json",
+      "relationship": "The sequential projector bound and its effect extension at https://github.com/MuncleUscles/post-quantum-signatures/blob/5bd5479071cad149bc26bcf178f1486a7146523f/research/submissions/quantum-union-bound-every-effect-gentle-constant-two.json control failure and disturbance along a sequence. Here the first outcome selects the next test and both responses enter extraction."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/67368d5bff089748a29b76514c8b315762ec0e08/research/submissions/fiat-shamir-geometric-replay-threshold.json",
+      "relationship": "The geometric threshold, the k-way fork at https://github.com/MuncleUscles/post-quantum-signatures/blob/291ada7a1cfb6f2d53781a6fb6b1d60a69c342ac/research/submissions/vcvio-k-way-replay-forking-lemma-generalized.json and the live-query bound at https://github.com/MuncleUscles/post-quantum-signatures/blob/69bf2c56fef7ba8b9d00def74b3b977170415a12/research/submissions/vcvio-fiat-shamir-cma-expected-live-fork-denominator.json price classical replay slots. Here D depends on the response masses at one checkpoint."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/f61cb0c8d8e85cb04e46069231b66c957346654e/research/submissions/vcvio-fiat-shamir-programmed-cache-acceptance-frontier.json",
+      "relationship": "This optimizes honest acceptance over cache settings. The covariance result at https://github.com/MuncleUscles/post-quantum-signatures/blob/626c620927fc2e33c8d1e93b188baa8267ecb864/research/submissions/vcvio-fiat-shamir-repeated-signing-cache-covariance.json considers two honest signings under one cache. Here the verifier caches are separate and the dependence comes from the measured state and K."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/e882235956269339cd5586a8131bcfac51623c2b/research/submissions/vcvio-coord-extract-arbitrary-extractor-loss-exact.json",
+      "relationship": "The coordinate extractor loss and the exact success result at https://github.com/MuncleUscles/post-quantum-signatures/blob/f93f7490e8e007e917bdc2f8b9105c0282188e9a/research/submissions/vcvio-coord-extract-success-exact-forksucc-r2.json concern response tables. The new inequality bounds the fork itself without a joint table of potential responses."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/d724b86e71b8f7bde03714759e1504be18809cf6/VCVio/CryptoFoundations/FiatShamir/Sigma/ReprogramExtraction.lean",
+      "relationship": "This later extractor freezes private randomness and reruns the prover after reprogramming. The pinned replay theorem at https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/FiatShamir/Sigma/KnowledgeExtraction.lean#L223-L236 also concerns ordinary prover runs. Neither supplies a second copy of a quantum checkpoint."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/b13834f1f1ed13973c4b38842389c34ff1c43197/VCVio/CryptoFoundations/FiatShamir/Sigma/LoggedExtraction.lean",
+      "relationship": "Logged extraction preserves classical request history. The generic inequality at https://github.com/Verified-zkEVM/VCVio/blob/7a15ef7e26e75d5dee1f80bd3cfef82a84df6f80/VCVio/CryptoFoundations/ReplayFork.lean#L734-L750 charges answer collisions at replay slots. Here the two orders of a response pair share one real trace overlap."
+    }
+  ],
+  "research_direction": "Quantum knowledge soundness for Fiat-Shamir signatures with response-dependent challenges",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVioTest/FiatShamirKnowledgeExtraction.lean#L100-L107",
+        "title": "VCVio Fiat-Shamir knowledge extraction test",
+        "authors": [
+          "Devon Tuma"
+        ],
+        "relationship": "Tests the ordinary replay guarantee. The proof instead evaluates each cached verifier call from https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/FiatShamir/Sigma.lean#L68-L128 and applies special soundness to the two results.",
+        "priority_evidence": "Test and verifier are present at the pinned VCVio revision."
+      },
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVioTest/Quantum/Pure.lean#L109-L111",
+        "title": "VCVio projective measurement and outcome tests",
+        "authors": [
+          "Quang Dao"
+        ],
+        "relationship": "The finite-support measurement and the vector to density check at https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVioTest/Quantum/Pure.lean#L254-L258 illustrate individual outcomes. Here two successive response branches act on an arbitrary density matrix.",
+        "priority_evidence": "Both examples are in the pinned VCVio test suite."
+      },
+      {
+        "reference": "https://github.com/lean-crypto-foundations/QuantumFoundations/blob/5ecbeec205ce3e9e4a5b7cb900c181884856ba19/QuantumFoundations/GentleMeasurement.lean#L206-L218",
+        "title": "Density-weighted trace Cauchy-Schwarz inequality",
+        "authors": [
+          "Bas Spitters"
+        ],
+        "relationship": "Applied to the sum of projectors and separately to each order of each response pair. The pinned orthogonality lemma is at https://github.com/lean-crypto-foundations/QuantumFoundations/blob/5ecbeec205ce3e9e4a5b7cb900c181884856ba19/QuantumFoundations/Pure/Instrument.lean#L391-L395",
+        "priority_evidence": "Both matrix lemmas are part of the pinned QuantumFoundations library."
+      },
+      {
+        "reference": "https://github.com/lean-crypto-foundations/QuantumFoundations/blob/be1a5f3924536b528f0b64b1e1d5d0628da43492/QuantumFoundations/Measurement.lean#L108-L120",
+        "title": "Projective measurement bridge to instruments",
+        "authors": [
+          "Bas Spitters"
+        ],
+        "relationship": "The later bridge packages the projection and sum identities. The proof derives them locally from https://github.com/lean-crypto-foundations/QuantumFoundations/blob/5ecbeec205ce3e9e4a5b7cb900c181884856ba19/QuantumFoundations/Measurement.lean#L85-L99",
+        "priority_evidence": "The bridge merged after the pinned revision and is not imported."
+      }
+    ],
+    "discovery_basis": "Keeping the response label in the overlap sum exposed two different sequential probabilities for the same real overlap. Weighting both inequalities before applying finite Cauchy-Schwarz gave the denominator D. The comparison is limited to the cited work."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/vcvio-fiat-shamir-quantum-response-adaptive-fork.json",
+    "reproduce": "Run pnp check research/submissions/vcvio-fiat-shamir-quantum-response-adaptive-fork.json --lean with the pinned Lean 4.36.0 image and inspect theorem result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Derived the paired response bound and formalized the quantum measurements, cache evaluation and witness guarantee with AI assistance."
+  },
+  "limitations": "The checkpoint, message and commitment are fixed. The two verifier evaluations use separately programmed caches, not two answers from a single oracle. This is not a reduction from arbitrary quantum random oracle forgers. It gives no query budget or signing simulation and does not cover general instruments. Without row normalization F is a weighted sum, not necessarily a probability. The bound gives no positive guarantee for S <= 1, including a single challenge. If S > 1 it forces both D and F to be positive. No signature cost or FORS comparison applies. The tuple (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s) is (N/A, N/A, N/A, N/A, N/A). The stochastic switching probability reading is an interpretation, not a separately kernel-proved conclusion."
+}

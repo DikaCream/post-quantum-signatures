@@ -1,0 +1,88 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact reply counts and worker feasibility for leanSPHINCS FORS under unequal budgets",
+  "claim": "Fix any instance, one selected leaf in each pinned FORS tree, maximum job height k up to H, and an arbitrary list C of worker capacities in leaves. Each job covers one aligned complete subtree and returns one root. A schedule lists the job heights per worker. A height-h job costs 2^h leaves. Write T for the tree count, D_i = T (2^(H-i) - 1), B_i = sum_w floor(C_w / 2^i), and U_i for the sum of floor(2^h / 2^i) over jobs.\nQuotaForest.result proves three statements. For a locally budgeted schedule, one can assign actual FORS nodes iff U_0 = D_0 and U_i <= D_i for all i <= k. The per-height address queues have exactly the requested multiplicities. Their node indices are in range, their native height fields agree, each tree has mass 2^H - 1, and every native leaf address has exactly one matching shifted tree index except the selected leaf, which has none.\nThe attainable reply counts are exactly the integers from T (k + 2^(H-k) - 1) + sum_{i=1..k} max(0, D_i - B_i) through D_0 if total capacity reaches D_0, and the empty set otherwise. Every realizable schedule attains the minimum iff U_i = min(D_i,B_i) at every scale through k.",
+  "novelty": "The fixed job cap alone misses fragmentation across workers. At k=5, 24 budgets of 1023 need 864 replies. Repacking exactly the same leaf budget as 96 budgets of 255 and one of 72 forces 291 more replies. This result characterizes arbitrary worker rows, the complete attainable interval and equality at all scales, independent of the selected positions. The proof cancels occupied slots simultaneously in supply and demand, then assigns nodes by splitting unclaimed pairs and injecting the next path siblings. It translates this partition to the pinned finite-width FORS domains. No prior ledger result is imported.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/6324",
+      "relationship": "Our earlier submission keeps one selected leaf local and gives minimum jobs for a size cap. A worker can now receive many jobs and has a separate total capacity. We characterize arbitrary assignments and their possible reply counts."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4384",
+      "relationship": "Balances native WOTS+C chain work for three workers. Here worker count and capacities vary, jobs can split and each assigned subtree consumes one reply."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4940",
+      "relationship": "Balances replicated WOTS+C work under a failure model. This problem has trusted workers, independent capacities and no replica."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5254",
+      "relationship": "Gives an omit-one chain replication frontier. The cost here is the number of complete off-path FORS roots returned under local leaf budgets."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5285",
+      "relationship": "Compacts FORS openings across the forest. This theorem applies before execution, when choosing how many independent jobs to dispatch."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4777",
+      "relationship": "Studies the slots needed for ordered XMSS proof input. The present slots are floors of available leaf capacity at each dyadic scale."
+    },
+    {
+      "reference": "https://www.sciencedirect.com/science/article/pii/0885064X87900094",
+      "relationship": "Bin packing with divisible item sizes gives classical background on decreasing-size placement. Here the item multiset itself may change, leaf capacities are prescribed per worker and the goal is the number of addressed replies."
+    }
+  ],
+  "research_direction": "Minimize independent FORS subtree replies on heterogeneous signer workers while respecting the native address partition.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/6324",
+        "title": "Minimum bounded subtree jobs for out-of-order native leanSPHINCS FORS signing",
+        "authors": [
+          "JoshMelton"
+        ],
+        "relationship": "Previous public job model and test fixtures. This independent proof develops the fragmentation cost, interval and address characterization with no import of pending code.",
+        "priority_evidence": "Submitted 2027-01-02 at 05:24 UTC, revision 5fc1f3529f67984b19766b6fe5aa5130eb6e0dbb."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+        "title": "Statement.LeanSphincs",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Pinned parameters, FORS indices, node domains and native address fields used by the public statement.",
+        "priority_evidence": "Pinned source revision b813e6792f81be77b6b6bef8baae539a0426fe48."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5285",
+        "title": "leanSPHINCS FORS signer: in-place tile compaction and cut-packed forest openings",
+        "authors": [
+          "DikaCream"
+        ],
+        "relationship": "Prior FORS row tiling work. Our optimization concerns leaf allocation across workers, with one reply per job.",
+        "priority_evidence": "Credited proof pr-5285-43bdad65ad38-cdbcc10c2831."
+      }
+    ],
+    "discovery_basis": "Compared Signatures open titles, credited ledger, ETHPQ bricks, related PR descriptions and searches of leanVM issues and PRs for FORS workers, job allocation, sibling scheduling and heterogeneous capacity. Checked the pinned source and classical divisible-size packing literature. This review cannot exclude concurrent work."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-budgeted-forest.json",
+    "reproduce": "Run pnp check research/submissions/leansphincs-budgeted-forest.json --lean with the pinned post-quantum-signatures Policy v7 environment on Lean 4.36.0. Check QuotaForest.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x64Fd8122a56C09a6219C515d9261817D31E97Dd6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Developed with Codex. Extended our unpublished worker-allocation notes into the exact realization criterion and native finite-width address proof. Proved the interval and characterization of every optimum. Wrote independent scheduling, small exact-cover and signer differential checks. The native definitions and reference signer are from leanVM."
+  },
+  "limitations": "The coordinator keeps the selected leaves. Workers may mix trees, use whole aligned jobs and share no cached work. Budgets count leaves, independently of hash cost or time. The realization is an existential list per height matched by occurrence count. It gives no online bound or constraints on which worker may touch which tree. This statement concerns assignment and exact native address coverage. It does not equate signer outputs or prove wall time, memory, communication optimality in a different reply model, or cryptographic security."
+}

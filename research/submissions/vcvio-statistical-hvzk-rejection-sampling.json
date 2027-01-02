@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Statistical HVZK for shift-and-reject identification: exact mismatch distance and the ML-DSA box excess formula",
+  "claim": "Merged #6338 builds the shift-and-reject identification scheme with aborts behind ML-DSA-style signatures and its canonical simulator, and proves perfect HVZK exactly when every accepted shifted response is reachable unshifted, with limitation verbatim: \"Perfect HVZK only (no statistical rejection sampling); uncompressed commitments with a recovery hypothesis; no lattice hardness or FIPS 204 parameters; the iff is for the canonical simulator.\" This closes the statistical clause for the same scheme and canonical simulator. For a valid statement-witness pair, let H count the mask-challenge pairs whose accepted shifted response is not reachable as an unshifted mask, and S count the pairs whose accepted unshifted response is not reachable as a shifted mask, out of |Y| times |Ch| pairs. Then: (1) the transcript total-variation distance measureETVDist between honest execution and the canonical simulator is at most (H+S)/(|Y||Ch|), so the pinned HVZK hypothesis holds at that zeta; (2) each of H/(|Y||Ch|) and S/(|Y||Ch|) is at most the distance, witnessed by the honest-only and simulator-only transcript events, so no smaller zeta of either one-sided form works; (3) when H = 0 the distance is exactly S/(|Y||Ch|), the least possible zeta. The obstacle beyond #6338 is that its permutation exists only when the accepted shifted and unshifted response sets match exactly: in general their cardinalities differ and a partial matching must leave both honest-only and simulator-only masks unmatched, which is exactly where the distance comes from; the naive same-mask coupling charges every shifted response even in the perfect case. For the ML-DSA box (mask centred in [-gamma,gamma]^n, accept iff every coordinate is within gamma-beta, shift v, beta <= gamma) the honest side never mismatches, so (4) the distance is exactly ((2(gamma-beta)+1)^n - prod_i ((2(gamma-beta)+1) - min (2(gamma-beta)+1) (|v i|-beta)_+)) / (2 gamma+1)^n, and (5) it is zero iff |v i| <= beta for every coordinate, recovering the perfect frontier of #6338 as the zero case of the exact statistical formula. One coordinate exceeding the margin by d, with 0 < d <= 2(gamma-beta)+1, already forces distance at least d (2(gamma-beta)+1)^(n-1) / (2 gamma+1)^n.",
+  "novelty": "Checked live 2027-01-02 in post-quantum-signatures (issue search, all states, type:pr): \"statistical HVZK rejection sampling\" total=1 (merged #6338 only, whose limitation verbatim excludes statistical rejection sampling), \"HVZK zeta shift reject\" total=0, \"statistical distance identification aborts simulator\" total=0, \"rejection sampling total variation HVZK\" total=0, \"measureETVDist identification aborts\" total=3 (closed-unmerged #6019 least HVZK error for an arbitrary scheme and simulator, with no scheme or simulator constructed and no mismatch count; closed-unmerged #5502 two-sided HVZK pricing of abort and acceptance probabilities for an arbitrary complete scheme; #5161 Fiat-Shamir-with-aborts CMA-to-NMA). No entry constructs the shift-and-reject scheme or its canonical simulator with a statistical distance bound, a one-sided exact distance, or the ML-DSA box excess formula. Pinned VCVio IdenSchemeWithAbort.lean defines honestExecution, HVZK and PerfectHVZK and proves no simulator or distance statement. Novelty, cap, pin and behind rechecked immediately before signing.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/6338",
+      "relationship": "Merged: shift-and-reject identification with aborts and its canonical simulator, perfect HVZK iff accepted shifted responses are exactly the reachable unshifted ones, exact non-abort probability, ML-DSA box margin iff. Limitation verbatim excludes statistical rejection sampling. This keeps the same scheme and simulator and prices the imperfect case: distance at most (H+S)/(|Y||Ch|) for the two one-sided mismatch counts, each one-sided count a lower bound, exact distance S/(|Y||Ch|) when H = 0, and the exact ML-DSA box excess product formula with its zero frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/6019",
+      "relationship": "Closed-unmerged: least HVZK error of an arbitrary identification-with-aborts scheme and simulator is the supremum of transcript distances. No scheme or simulator is constructed and no distance is computed; distinct from the explicit mismatch counts and box formula here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5502",
+      "relationship": "Closed-unmerged: two-sided pricing of abort and acceptance probabilities from an assumed HVZK zeta for an arbitrary complete scheme. It assumes the distance bound this entry proves for the shift-and-reject scheme and its canonical simulator; distinct."
+    },
+    {
+      "reference": "Pinned VCVio VCVio/CryptoFoundations/IdenSchemeWithAbort.lean (IdenSchemeWithAbort, honestExecution, HVZK, PerfectHVZK) at VCVio@de1c84d6",
+      "relationship": "Upstream defines the identification-with-aborts interface and the HVZK hypothesis used by the Fiat-Shamir-with-aborts reductions; it constructs no simulator and proves no statistical distance statement, which is proved here."
+    }
+  ],
+  "research_direction": "Statistical rejection-sampling HVZK distance for shift-and-reject identification with aborts, exact ML-DSA box formula",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/6338",
+        "title": "Rejection sampling makes pinned VCVio identification with aborts perfectly HVZK (formal)",
+        "authors": [
+          "brilliantnodes"
+        ],
+        "relationship": "Perfect HVZK frontier for the shift-and-reject scheme and canonical simulator, limitation verbatim excluding statistical rejection sampling. This generalizes its exact-matching permutation to a partial matching: matched masks give identical transcripts, honest-only and simulator-only masks are exactly the unmatched pairs charging the distance, giving the (H+S) upper bound, both one-sided lower bounds, exactness when H = 0, and the ML-DSA box product formula.",
+        "priority_evidence": "Merged credited record on MuncleUscles/post-quantum-signatures, merged 2027-01-02."
+      }
+    ],
+    "discovery_basis": "Limitations-first on merged #6338: the statistical rejection sampling clause. Its permutation transports accepted shifted masks onto accepted unshifted ones only under exact matching. Replace it by a partial matching defined for every shift: match an accepted shifted mask to the unshifted mask with the same response when one exists, and match the remaining masks arbitrarily. Matched pairs and doubly rejected pairs give identical honest and simulated transcripts; a differing pair is either honest-only or simulator-only after transport, so the coupling bound gives distance at most (H+S)/(|Y||Ch|). The honest-only and simulator-only transcript events have probabilities exactly H/(|Y||Ch|) under one distribution and zero under the other, giving both lower bounds and exactness when one side vanishes. In the ML-DSA box every accepted shifted response is an accepted unshifted response, so H = 0; counting accepted masks whose unshifted preimage leaves the mask box coordinatewise gives the excess product formula, zero exactly inside the margin beta."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/vcvio-statistical-hvzk-rejection-sampling.json",
+    "reproduce": "pnp check research/submissions/vcvio-statistical-hvzk-rejection-sampling.json --lean. Locally compiled clean under Lean 4.36.0 -DwarningAsError=true as the exact isolated bundle (imports VCVio.CryptoFoundations.IdenSchemeWithAbort and VCVio.OracleComp.Constructions.SampleableType.Measure, merged #6338) against the pinned VCVio@de1c84d6 closure, axioms propext/Classical.choice/Quot.sound only, no sorry, source 38368 bytes, canonical s-expr statement 26141 bytes, triviality probes decide/grind/omega/rfl/simp_all 0/5."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "muse"
+    },
+    "contributions": "Statement and Lean proof by Gap Hunter for Lana: took the statistical rejection-sampling limitation of merged #6338, generalized its exact-matching permutation to a partial matching defined for every shift, proved the transcript distance to the canonical simulator is at most the two one-sided mismatch counts over |Y||Ch| with each count a lower bound via honest-only and simulator-only transcript events, exactness when the honest side vanishes, and the exact ML-DSA box excess product formula with zero iff every shift coordinate is within the margin, and gate-checked canonical size, triviality, novelty, pin and cap live."
+  },
+  "limitations": "Canonical simulator only, uncompressed commitments with a recovery hypothesis, finite mask and challenge spaces; the general upper bound (H+S)/(|Y||Ch|) can overcount by up to a factor of two when both sides mismatch, with exactness proved when H = 0, in particular for the ML-DSA box. No lattice hardness, FIPS 204 parameters or Fiat-Shamir signature bound is claimed."
+}

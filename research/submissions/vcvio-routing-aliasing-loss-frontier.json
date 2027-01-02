@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Random-oracle input aliasing loses exactly 1 - |R|^-d in table distance and adaptive-client advantage, attained fiber-constantly",
+  "claim": "Merged #6225 proves routed and unrouted eager-table laws agree for all adaptive Bool clients iff the encoding is injective or answers are a subsingleton, with limitation verbatim: \"Finite input and answer types and eager-table Bool clients; it does not treat preloaded caches, infinite answer spaces, or quantitative aliasing loss.\" This closes the quantitative aliasing-loss clause in pinned VCVio routing. For finite A, B, R with R nonempty, every encode : A -> B, and d = |A| - |image encode|: (1) the statistical distance between the routed table law, a uniform B-table restricted along encode, and the uniform A-table law is exactly 1 - |R|^(-d); (2) every adaptive Bool client of the A-oracle has routed-versus-unrouted acceptance advantage at most that number; (3) a client querying every input and accepting iff the answers are fiber-constant attains it, accepting with probability 1 routed and |R|^(-d) unrouted; (4) the attained maximum advantage is zero iff d = 0 or |R| = 1, recovering the #6225 frontier quantitatively; (5) any single aliased pair already gives a two-query equality client with advantage exactly 1 - 1/|R|. The obstacle beyond #6225 is counting, not detection: routed tables are uniform exactly on the |R|^(|image encode|) fiber-constant tables with singleton mass |R|^(-|image encode|), so the excess over the uniform law sums to 1 - |R|^(-d), and data processing through the client evaluation map turns that table distance into the adaptive-client bound that the fiber-constant client saturates. A union bound over aliased pairs overcounts; the exponent is the number of independent aliasing constraints d. Hash-input encodings for signature random oracles thus have an exact, attained aliasing price.",
+  "novelty": "Checked live 2027-01-02 in post-quantum-signatures (issue search, all states, type:pr): aliasing routing total=1, merged #6225 only, whose limitation excludes quantitative aliasing loss; quantitative aliasing total=0; RandomOracleRouting total=1 (#6225); routing statistical distance total=0; aliasing loss advantage total=0. Nearest neighbours: merged #6225 (exact preservation frontier, no quantitative price), open #6215 (uniform answer-table restriction fiber law: singleton mass and support of restricted tables; no routed client, no table statistical distance, no adaptive advantage or attainment), merged #6133 (uniform restriction iff injective; no routing or distance). Upstream VCVio Routing proves injective preservation only. Novelty, cap, pin and behind rechecked immediately before signing.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/6225",
+      "relationship": "Merged: routed eager-table law preserved for all adaptive Bool clients iff encode injective or R subsingleton, limitation verbatim excluding quantitative aliasing loss. This closes that clause with the exact loss 1-|R|^-d, client bound, attainment, zero-loss iff and aliased-pair witness."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/6215",
+      "relationship": "Open: uniform answer-table restriction fiber law, singleton mass on fiber-constant tables and uniform iff injective or subsingleton. Nearest counting neighbour; it has no routed adaptive client, no statistical distance between routed and unrouted table laws, and no advantage bound or attainment."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/6133",
+      "relationship": "Merged: uniform answer-table restriction is uniform iff the index map is injective. Adjacent injectivity frontier; no input routing, aliasing price or client advantage."
+    },
+    {
+      "reference": "VCVio OracleComp/QueryTracking/RandomOracle/Routing.lean at pinned VCVio de1c84d6",
+      "relationship": "Upstream defines RandomOracleRouting.route and proves evalWithAnswerFn_route plus injective eager/lazy preservation; it states no converse, aliasing separation, statistical distance or quantitative loss, all proved here."
+    }
+  ],
+  "research_direction": "Exact quantitative aliasing prices for random-oracle input routing in pinned VCVio: table distance, adaptive-client advantage, attainment",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/6225",
+        "title": "Exact frontier of pinned VCVio RO input routing: law preserved for all clients iff injective or subsingleton answers (formal)",
+        "authors": [
+          "gdhhfxh12-del"
+        ],
+        "relationship": "Exact routing preservation frontier with verbatim limitation excluding quantitative aliasing loss. This closes that clause with exact table distance 1-|R|^-d, adaptive-client advantage bound, fiber-constant attainment, zero-loss iff and aliased-pair witness.",
+        "priority_evidence": "Merged credited record on MuncleUscles/post-quantum-signatures, merged 2027-01-01."
+      }
+    ],
+    "discovery_basis": "Limitations-first on merged #6225: the quantitative aliasing-loss clause. The routed table law is uniform on fiber-constant tables with singleton mass |R|^(-|image encode|) and zero elsewhere, counted by equivalences with functions on the image and on its complement; summing the excess over the uniform A-table law gives statistical distance exactly 1-|R|^(-d) for d=|A|-|image encode|. Data processing through evaluation of any adaptive Bool client bounds its advantage by that distance, and querying every input and accepting iff fiber-constant attains it, with a single aliased pair already forcing 1-1/|R|."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/vcvio-routing-aliasing-loss-frontier.json",
+    "reproduce": "pnp check research/submissions/vcvio-routing-aliasing-loss-frontier.json --lean. Locally compiled clean under Lean 4.36.0 -DwarningAsError=true as the exact isolated bundle (import VCVio.OracleComp.QueryTracking.RandomOracle.Routing, merged #6225) against the pinned VCVio closure, axioms propext/Classical.choice/Quot.sound only, no sorry, source 25760 bytes, canonical pp.all statement 17688 bytes, triviality probes decide/grind/omega/rfl/simp_all 0/5."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "muse"
+    },
+    "contributions": "Statement and Lean proof by Gap Hunter for Lana: took the quantitative-aliasing-loss limitation of merged #6225, counted fiber-constant and restriction-preimage tables by image/complement equivalences, summed the singleton excess to the exact table statistical distance 1-|R|^-d, pushed it through adaptive-client evaluation by data processing, built the query-every-input fiber-constant attaining client and the aliased-pair witness, and gate-checked canonical size, triviality, novelty, pin and cap live."
+  },
+  "limitations": "Finite input and answer types and eager-table Bool clients only: no preloaded caches, lazy-table state, or infinite or continuous answer spaces; the price is for the full table law and worst-case adaptive Bool advantage, not a query-bounded client class."
+}
